@@ -2,959 +2,1177 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<meta name="apple-mobile-web-app-title" content="FitTracker">
-<meta name="theme-color" content="#0a0a0a">
-<title>FitTracker — Helal</title>
+<meta name="theme-color" content="#0C0E12">
+<title>FitTrack — Train. Fuel. Recover.</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
 <style>
-  :root {
-    --bg: #0a0a0a;
-    --bg2: #141414;
-    --bg3: #1e1e1e;
-    --border: rgba(255,255,255,0.08);
-    --border2: rgba(255,255,255,0.14);
-    --text: #f0f0f0;
-    --text2: #888;
-    --text3: #555;
-    --blue: #2563eb;
-    --blue-light: #3b82f6;
-    --blue-bg: rgba(37,99,235,0.12);
-    --green: #16a34a;
-    --green-light: #22c55e;
-    --green-bg: rgba(22,163,74,0.12);
-    --amber: #d97706;
-    --amber-bg: rgba(217,119,6,0.12);
-    --purple: #7c3aed;
-    --purple-bg: rgba(124,58,237,0.12);
-    --radius: 12px;
-    --radius-sm: 8px;
-    --safe-bottom: env(safe-area-inset-bottom, 0px);
-    --safe-top: env(safe-area-inset-top, 0px);
-  }
-  * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
-  html, body { height: 100%; background: var(--bg); color: var(--text); font-family: -apple-system, BlinkMacSystemFont, 'SF Pro Text', sans-serif; overflow: hidden; }
-  #app { display: flex; flex-direction: column; height: 100%; padding-top: var(--safe-top); }
-  .scroll-area { flex: 1; overflow-y: auto; -webkit-overflow-scrolling: touch; padding: 16px 16px calc(80px + var(--safe-bottom)); }
-  .tab-bar { display: flex; background: var(--bg2); border-top: 0.5px solid var(--border); padding: 8px 0 calc(8px + var(--safe-bottom)); flex-shrink: 0; }
-  .tab { flex: 1; display: flex; flex-direction: column; align-items: center; gap: 3px; padding: 4px 0; cursor: pointer; border: none; background: none; color: var(--text3); font-size: 10px; font-family: inherit; transition: color 0.15s; }
-  .tab.active { color: var(--blue-light); }
-  .tab svg { width: 22px; height: 22px; stroke: currentColor; fill: none; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
-  .section { display: none; }
-  .section.active { display: block; }
-  h1 { font-size: 28px; font-weight: 700; letter-spacing: -0.5px; margin-bottom: 4px; }
-  .subtitle { font-size: 14px; color: var(--text2); margin-bottom: 20px; }
-  .card { background: var(--bg2); border: 0.5px solid var(--border); border-radius: var(--radius); padding: 14px 16px; margin-bottom: 10px; }
-  .card-title { font-size: 15px; font-weight: 600; margin-bottom: 3px; }
-  .card-sub { font-size: 12px; color: var(--text2); }
-  .badge { display: inline-flex; align-items: center; gap: 4px; font-size: 11px; font-weight: 600; padding: 3px 10px; border-radius: 99px; margin-bottom: 8px; }
-  .badge-blue { background: var(--blue-bg); color: var(--blue-light); }
-  .badge-green { background: var(--green-bg); color: var(--green-light); }
-  .badge-amber { background: var(--amber-bg); color: var(--amber); }
-  .exercise-card { background: var(--bg2); border: 0.5px solid var(--border); border-radius: var(--radius); padding: 14px 16px; margin-bottom: 8px; }
-  .ex-name { font-size: 14px; font-weight: 600; margin-bottom: 3px; }
-  .ex-meta { font-size: 12px; color: var(--text2); margin-bottom: 12px; }
-  .sets-grid { display: flex; flex-direction: column; gap: 8px; }
-  .set-row { display: grid; grid-template-columns: 34px minmax(0,1fr) 10px minmax(0,1fr) 30px; align-items: center; gap: 6px; }
-  .set-num { font-size: 11px; color: var(--text3); }
-  .set-input-group { display: contents; }
-  .set-input-group input { width: 100%; min-width: 0; background: var(--bg3); border: 0.5px solid var(--border2); border-radius: var(--radius-sm); color: var(--text); font-size: 16px; font-family: inherit; padding: 8px 2px; text-align: center; -webkit-appearance: none; }
-  .set-input-group input::placeholder { color: var(--text3); }
-  .set-input-group input:focus { outline: none; border-color: var(--blue-light); }
-  .set-sep { font-size: 12px; color: var(--text3); text-align: center; }
-  .exercise-card, .card { max-width: 100%; overflow: hidden; }
-  .set-check { width: 30px; height: 30px; border-radius: 50%; border: 1.5px solid var(--border2); background: var(--bg3); display: flex; align-items: center; justify-content: center; cursor: pointer; flex-shrink: 0; transition: all 0.15s; }
-  .set-check.done { background: var(--green-bg); border-color: var(--green-light); }
-  .set-check svg { width: 14px; height: 14px; stroke: var(--text3); fill: none; stroke-width: 2.5; stroke-linecap: round; stroke-linejoin: round; }
-  .set-check.done svg { stroke: var(--green-light); }
-  .save-btn { width: 100%; padding: 14px; border-radius: var(--radius); background: var(--blue); color: #fff; font-size: 15px; font-weight: 600; border: none; cursor: pointer; margin-top: 12px; font-family: inherit; transition: opacity 0.15s; }
-  .save-btn:active { opacity: 0.8; }
-  .rest-view { text-align: center; padding: 40px 20px; }
-  .rest-icon { font-size: 48px; margin-bottom: 12px; }
-  .rest-title { font-size: 20px; font-weight: 700; margin-bottom: 6px; }
-  .rest-sub { font-size: 14px; color: var(--text2); line-height: 1.6; }
-  .day-scroll { display: flex; gap: 8px; overflow-x: auto; padding-bottom: 4px; margin-bottom: 16px; scrollbar-width: none; }
-  .day-scroll::-webkit-scrollbar { display: none; }
-  .day-chip { flex-shrink: 0; padding: 6px 14px; border-radius: 99px; border: 0.5px solid var(--border2); background: var(--bg2); color: var(--text2); font-size: 13px; cursor: pointer; transition: all 0.15s; }
-  .day-chip.active { background: var(--blue); color: #fff; border-color: var(--blue); }
-  .day-chip.today-chip { border-color: var(--green-light); color: var(--green-light); }
-  .day-chip.active.today-chip { background: var(--blue); color: #fff; }
-  .supp-row { display: flex; align-items: center; gap: 12px; background: var(--bg2); border: 0.5px solid var(--border); border-radius: var(--radius); padding: 12px 14px; margin-bottom: 8px; }
-  .supp-icon { width: 38px; height: 38px; border-radius: 10px; display: flex; align-items: center; justify-content: center; font-size: 18px; flex-shrink: 0; }
-  .supp-icon.morning { background: var(--amber-bg); }
-  .supp-icon.noon { background: var(--green-bg); }
-  .supp-icon.night { background: var(--purple-bg); }
-  .supp-info { flex: 1; }
-  .supp-name { font-size: 14px; font-weight: 600; margin-bottom: 2px; }
-  .supp-time { font-size: 12px; color: var(--text2); }
-  .supp-dose { font-size: 11px; color: var(--blue-light); margin-top: 2px; }
-  .supp-check { width: 28px; height: 28px; border-radius: 50%; border: 1.5px solid var(--border2); background: var(--bg3); display: flex; align-items: center; justify-content: center; cursor: pointer; flex-shrink: 0; transition: all 0.15s; }
-  .supp-check.done { background: var(--green-bg); border-color: var(--green-light); }
-  .supp-check svg { width: 13px; height: 13px; stroke: var(--text3); fill: none; stroke-width: 2.5; stroke-linecap: round; stroke-linejoin: round; }
-  .supp-check.done svg { stroke: var(--green-light); }
-  .notif-btn { width: 100%; padding: 13px; border-radius: var(--radius); border: 0.5px solid var(--border2); background: var(--bg2); color: var(--text); font-size: 14px; font-weight: 600; cursor: pointer; margin-bottom: 16px; font-family: inherit; }
-  .notif-status { font-size: 12px; color: var(--text2); text-align: center; margin-bottom: 20px; }
-  .stat-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-bottom: 20px; }
-  .stat-box { background: var(--bg2); border: 0.5px solid var(--border); border-radius: var(--radius); padding: 14px 10px; text-align: center; }
-  .stat-num { font-size: 26px; font-weight: 700; }
-  .stat-lbl { font-size: 11px; color: var(--text2); margin-top: 2px; }
-  .history-card { background: var(--bg2); border: 0.5px solid var(--border); border-radius: var(--radius); padding: 12px 14px; margin-bottom: 8px; }
-  .history-date { font-size: 11px; color: var(--text3); margin-bottom: 3px; }
-  .history-title { font-size: 14px; font-weight: 600; margin-bottom: 4px; }
-  .history-sets { display: flex; flex-wrap: wrap; gap: 4px; }
-  .history-set { font-size: 11px; background: var(--bg3); border-radius: 6px; padding: 3px 8px; color: var(--text2); }
-  .empty { text-align: center; padding: 40px 20px; color: var(--text2); font-size: 14px; line-height: 1.6; }
-  .toast { position: fixed; bottom: calc(90px + var(--safe-bottom)); left: 50%; transform: translateX(-50%) translateY(10px); background: var(--green); color: #fff; font-size: 13px; font-weight: 600; padding: 10px 20px; border-radius: 99px; opacity: 0; transition: all 0.2s; pointer-events: none; z-index: 100; white-space: nowrap; }
-  .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
-  .section-label { font-size: 12px; font-weight: 600; color: var(--text3); text-transform: uppercase; letter-spacing: 0.06em; margin: 20px 0 10px; }
-  .today-banner { background: var(--blue-bg); border: 0.5px solid rgba(59,130,246,0.3); border-radius: var(--radius); padding: 12px 14px; margin-bottom: 16px; display: flex; align-items: center; gap: 10px; }
-  .today-banner-text { font-size: 13px; color: var(--blue-light); }
-  .today-banner-title { font-size: 15px; font-weight: 700; color: #fff; }
-  input[type=number]::-webkit-inner-spin-button, input[type=number]::-webkit-outer-spin-button { -webkit-appearance: none; }
-  .metric-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; margin-bottom: 16px; }
-  .metric-box { background: var(--bg2); border: 0.5px solid var(--border); border-radius: var(--radius); padding: 14px; }
-  .metric-lbl { font-size: 11px; color: var(--text2); margin-bottom: 4px; }
-  .metric-val { font-size: 22px; font-weight: 700; }
-  .metric-val small { font-size: 12px; font-weight: 400; color: var(--text2); }
-  .chart-card { background: var(--bg2); border: 0.5px solid var(--border); border-radius: var(--radius); padding: 14px 16px 8px; margin-bottom: 10px; }
-  .chart-title { font-size: 13px; font-weight: 600; margin-bottom: 8px; }
-  .chart-svg { width: 100%; height: 70px; display: block; }
-  .health-settings { display: flex; gap: 8px; margin-bottom: 16px; }
-  .health-settings input { flex: 1; min-width: 0; background: var(--bg3); border: 0.5px solid var(--border2); border-radius: var(--radius-sm); color: var(--text); font-size: 16px; font-family: inherit; padding: 9px 12px; }
-  .health-settings input:focus { outline: none; border-color: var(--blue-light); }
-  .health-settings button { padding: 9px 16px; border-radius: var(--radius-sm); background: var(--blue); color: #fff; border: none; font-size: 13px; font-weight: 600; font-family: inherit; cursor: pointer; }
-  .sync-note { font-size: 11px; color: var(--text3); text-align: center; margin: 8px 0 16px; }
-  .wo-row { display: flex; align-items: center; gap: 12px; background: var(--bg2); border: 0.5px solid var(--border); border-radius: var(--radius); padding: 12px 14px; margin-bottom: 8px; }
-  .wo-icon { width: 38px; height: 38px; border-radius: 10px; background: var(--blue-bg); display: flex; align-items: center; justify-content: center; font-size: 18px; flex-shrink: 0; }
-  .wo-info { flex: 1; min-width: 0; }
-  .wo-name { font-size: 14px; font-weight: 600; margin-bottom: 2px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-  .wo-meta { font-size: 12px; color: var(--text2); }
-  .ring-row { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-bottom: 8px; }
-  .ring-box { background: var(--bg2); border: 0.5px solid var(--border); border-radius: var(--radius); padding: 12px 6px 10px; text-align: center; }
-  .ring-wrap { position: relative; width: 82px; height: 82px; margin: 0 auto 6px; }
-  .ring-wrap svg { width: 100%; height: 100%; transform: rotate(-90deg); }
-  .ring-center { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; }
-  .ring-val { font-size: 19px; font-weight: 700; line-height: 1; }
-  .ring-unit { font-size: 9px; color: var(--text2); margin-top: 2px; }
-  .ring-lbl { font-size: 11px; color: var(--text2); font-weight: 600; }
-  .ring-sub { font-size: 10px; color: var(--text3); margin-top: 1px; }
-  .macro-row { margin-bottom: 10px; }
-  .macro-head { display: flex; justify-content: space-between; font-size: 12px; margin-bottom: 4px; }
-  .macro-head b { font-weight: 600; }
-  .macro-track { height: 8px; background: var(--bg3); border-radius: 99px; overflow: hidden; }
-  .macro-fill { height: 100%; border-radius: 99px; transition: width 0.3s; }
-  .food-row { display: flex; align-items: center; gap: 10px; background: var(--bg2); border: 0.5px solid var(--border); border-radius: var(--radius); padding: 10px 12px; margin-bottom: 6px; }
-  .food-info { flex: 1; min-width: 0; }
-  .food-name { font-size: 13px; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-  .food-macros { font-size: 11px; color: var(--text2); }
-  .food-btn { padding: 6px 12px; border-radius: var(--radius-sm); border: none; font-size: 12px; font-weight: 600; font-family: inherit; cursor: pointer; flex-shrink: 0; }
-  .food-btn.log { background: var(--blue); color: #fff; }
-  .food-btn.del { background: var(--bg3); color: var(--text2); }
-  .grams-input { width: 64px; background: var(--bg3); border: 0.5px solid var(--border2); border-radius: var(--radius-sm); color: var(--text); font-size: 16px; font-family: inherit; padding: 6px 4px; text-align: center; -webkit-appearance: none; flex-shrink: 0; }
-  .diet-search { display: flex; gap: 8px; margin-bottom: 10px; }
-  .diet-search input { flex: 1; min-width: 0; background: var(--bg3); border: 0.5px solid var(--border2); border-radius: var(--radius-sm); color: var(--text); font-size: 16px; font-family: inherit; padding: 9px 12px; }
-  .diet-search input:focus { outline: none; border-color: var(--blue-light); }
-  .diet-search button { padding: 9px 16px; border-radius: var(--radius-sm); background: var(--blue); color: #fff; border: none; font-size: 13px; font-weight: 600; font-family: inherit; cursor: pointer; }
+:root {
+  --bg: #0A0C10; --bg2: #12151C; --bg3: #1A1F29; --bg4: #242B38;
+  --border: #1F2530; --border2: #2C3442;
+  --text: #EEF1F6; --text2: #97A1B3; --text3: #5C6575;
+  --accent: #E2C170; --accent-ink: #241B06; --accent-dim: rgba(226,193,112,0.12);
+  --violet: #A79BFF; --amber: #E8A64C; --red: #EF6F63; --blue: #6BA8E8; --green: #5FC9A5;
+  --radius: 18px; --radius-sm: 12px;
+  --display: 'Space Grotesk', -apple-system, sans-serif;
+  --body: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+}
+* { margin: 0; padding: 0; box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+html { -webkit-text-size-adjust: 100%; }
+html, body { height: 100%; }
+body { background: var(--bg); color: var(--text); font-family: var(--body); font-size: 15px; line-height: 1.5; overscroll-behavior-y: none; overflow-x: hidden; }
+body::before { content: ''; position: fixed; top: -180px; left: 50%; transform: translateX(-50%); width: 480px; height: 380px; background: radial-gradient(closest-side, rgba(226,193,112,0.08), transparent 70%); pointer-events: none; z-index: 0; }
+#app { position: relative; z-index: 1; max-width: 520px; margin: 0 auto; min-height: 100%; padding: calc(env(safe-area-inset-top) + 20px) 18px calc(env(safe-area-inset-bottom) + 96px); }
+#app > * { animation: rise 0.45s cubic-bezier(0.2,0.7,0.2,1) both; }
+#app > *:nth-child(2) { animation-delay: 0.04s; } #app > *:nth-child(3) { animation-delay: 0.08s; }
+#app > *:nth-child(4) { animation-delay: 0.12s; } #app > *:nth-child(5) { animation-delay: 0.16s; }
+#app > *:nth-child(n+6) { animation-delay: 0.2s; }
+@keyframes rise { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: none; } }
+h1 { font-family: var(--display); font-size: clamp(24px, 7vw, 30px); font-weight: 700; letter-spacing: -0.03em; }
+.subtitle { color: var(--text2); font-size: 13px; margin: 3px 0 20px; }
+.eyebrow { font-family: var(--display); font-size: 11px; font-weight: 600; letter-spacing: 0.16em; text-transform: uppercase; color: var(--accent); margin-bottom: 7px; }
+.section-label { font-family: var(--display); font-size: 11px; font-weight: 600; letter-spacing: 0.14em; text-transform: uppercase; color: var(--text3); margin: 26px 0 10px; display: flex; align-items: center; gap: 10px; }
+.section-label::after { content: ''; flex: 1; height: 1px; background: linear-gradient(90deg, var(--border2), transparent); }
+.card { background: linear-gradient(180deg, rgba(255,255,255,0.025), transparent 30%), var(--bg2); border: 0.5px solid var(--border); border-radius: var(--radius); padding: 18px; margin-bottom: 10px; }
+.card-title { font-weight: 600; font-size: 15px; }
+.card-sub { color: var(--text2); font-size: 12.5px; margin-top: 3px; }
+button { font-family: var(--body); cursor: pointer; }
+.btn { display: block; width: 100%; padding: 16px; border-radius: 14px; border: none; font-size: 15px; font-weight: 700; font-family: var(--display); letter-spacing: 0.01em; transition: transform 0.12s ease, filter 0.12s ease; }
+.btn:active { transform: scale(0.98); }
+.btn-primary { background: linear-gradient(180deg, #EED394, var(--accent)); color: var(--accent-ink); box-shadow: 0 6px 22px -8px rgba(226,193,112,0.45); }
+.btn-ghost { background: var(--bg3); color: var(--text); border: 0.5px solid var(--border2); font-weight: 600; }
+.btn-danger { background: rgba(239,111,99,0.1); color: var(--red); border: 0.5px solid rgba(239,111,99,0.25); }
+.btn + .btn { margin-top: 8px; }
+.link-btn { background: none; border: none; color: var(--accent); font-size: 13px; font-weight: 600; padding: 8px 0; font-family: var(--display); }
+input, select, textarea { width: 100%; min-width: 0; background: var(--bg3); border: 0.5px solid var(--border2); border-radius: var(--radius-sm); color: var(--text); font-size: 16px; font-family: var(--body); padding: 13px 14px; -webkit-appearance: none; transition: border-color 0.15s; }
+input:focus, select:focus, textarea:focus { outline: none; border-color: var(--accent); box-shadow: 0 0 0 3px rgba(226,193,112,0.12); }
+input::placeholder { color: var(--text3); }
+label { display: block; font-family: var(--display); font-size: 11px; font-weight: 600; letter-spacing: 0.1em; text-transform: uppercase; color: var(--text2); margin: 16px 0 7px; }
+.row { display: flex; gap: 8px; align-items: center; }
+.row > * { min-width: 0; }
+/* Tab bar */
+.tabbar { position: fixed; bottom: 0; left: 0; right: 0; background: rgba(10,12,16,0.88); backdrop-filter: blur(22px) saturate(1.4); -webkit-backdrop-filter: blur(22px) saturate(1.4); border-top: 0.5px solid var(--border); display: flex; max-width: 520px; margin: 0 auto; padding: 10px 4px calc(env(safe-area-inset-bottom) + 10px); z-index: 50; }
+.tab { flex: 1; min-width: 0; background: none; border: none; color: var(--text3); font-size: 9px; font-weight: 600; font-family: var(--display); letter-spacing: 0.02em; display: flex; flex-direction: column; align-items: center; gap: 4px; padding: 3px 0; position: relative; transition: color 0.15s; }
+.tab svg { width: 21px; height: 21px; fill: none; stroke: currentColor; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; }
+.tab.active { color: var(--accent); }
+.tab.active::before { content: ''; position: absolute; top: -10px; width: 18px; height: 2.5px; border-radius: 99px; background: var(--accent); box-shadow: 0 0 12px rgba(226,193,112,0.7); }
+/* Session chooser — signature */
+.chooser-hero { padding: 30px 0 14px; }
+.chooser-hero .q { font-family: var(--display); font-size: clamp(28px, 8.5vw, 34px); font-weight: 700; letter-spacing: -0.035em; line-height: 1.08; }
+.chooser-hero .q em { font-style: normal; color: var(--accent); }
+.sess-card { display: flex; align-items: center; gap: 14px; width: 100%; text-align: left; background: linear-gradient(180deg, rgba(255,255,255,0.02), transparent 40%), var(--bg2); border: 0.5px solid var(--border); border-radius: var(--radius); padding: 17px 16px; margin-bottom: 9px; color: var(--text); position: relative; overflow: hidden; transition: transform 0.12s ease, border-color 0.15s; }
+.sess-card:active { transform: scale(0.985); }
+.sess-card.planned { border-color: rgba(226,193,112,0.55); background: linear-gradient(120deg, var(--accent-dim), var(--bg2) 60%); box-shadow: 0 8px 28px -14px rgba(226,193,112,0.4); }
+.sess-glyph { width: 46px; height: 46px; border-radius: 14px; background: var(--bg3); border: 0.5px solid var(--border2); display: flex; align-items: center; justify-content: center; font-size: 21px; flex-shrink: 0; }
+.sess-name { font-family: var(--display); font-weight: 700; font-size: 16px; letter-spacing: -0.01em; }
+.sess-sub { font-size: 12px; color: var(--text2); margin-top: 2px; }
+.planned-pill { position: absolute; top: 11px; right: 13px; font-family: var(--display); font-size: 9px; font-weight: 700; letter-spacing: 0.14em; color: var(--accent-ink); background: var(--accent); padding: 3px 8px; border-radius: 99px; }
+/* Exercise logging */
+.ex-card { background: var(--bg2); border: 0.5px solid var(--border); border-radius: var(--radius); padding: 15px 15px 11px; margin-bottom: 10px; max-width: 100%; overflow: hidden; }
+.ex-name { font-weight: 600; font-size: 14.5px; }
+.ex-target { font-size: 12px; color: var(--text2); margin: 2px 0 11px; }
+.set-row { display: grid; grid-template-columns: 36px minmax(0,1fr) 12px minmax(0,1fr) 32px; align-items: center; gap: 6px; margin-bottom: 6px; }
+.set-num { font-family: var(--display); font-size: 10px; font-weight: 600; letter-spacing: 0.06em; color: var(--text3); }
+.set-row input { padding: 10px 2px; text-align: center; font-size: 16px; font-variant-numeric: tabular-nums; }
+.set-x { font-size: 12px; color: var(--text3); text-align: center; }
+.set-check { width: 30px; height: 30px; border-radius: 50%; border: 1.5px solid var(--border2); background: none; color: transparent; font-size: 14px; transition: all 0.15s; }
+.set-check.done { background: var(--accent); border-color: var(--accent); color: var(--accent-ink); }
+/* Rings */
+.ring-row { display: grid; grid-template-columns: repeat(3,minmax(0,1fr)); gap: 8px; margin-bottom: 8px; }
+.ring-box { background: var(--bg2); border: 0.5px solid var(--border); border-radius: var(--radius); padding: 13px 4px 11px; text-align: center; min-width: 0; }
+.ring-wrap { position: relative; width: min(80px, 22vw); height: min(80px, 22vw); margin: 0 auto 7px; }
+.ring-wrap svg { width: 100%; height: 100%; transform: rotate(-90deg); }
+.ring-wrap circle { transition: stroke-dasharray 0.8s cubic-bezier(0.2,0.7,0.2,1); }
+.ring-center { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; }
+.ring-val { font-family: var(--display); font-size: 19px; font-weight: 700; line-height: 1; font-variant-numeric: tabular-nums; letter-spacing: -0.02em; }
+.ring-unit { font-size: 8.5px; color: var(--text2); margin-top: 2px; letter-spacing: 0.04em; }
+.ring-lbl { font-size: 11px; color: var(--text2); font-weight: 600; }
+.ring-sub { font-size: 10px; color: var(--text3); margin-top: 1px; }
+.chart-card { background: var(--bg2); border: 0.5px solid var(--border); border-radius: var(--radius); padding: 14px 16px 8px; margin-bottom: 8px; }
+.chart-title { font-family: var(--display); font-size: 12px; font-weight: 600; letter-spacing: 0.03em; margin-bottom: 7px; }
+.chart-svg { width: 100%; height: 64px; display: block; }
+.chart-foot { display: flex; justify-content: space-between; font-size: 10px; color: var(--text3); padding: 3px 0 6px; font-variant-numeric: tabular-nums; }
+/* Rows */
+.item-row { display: flex; align-items: center; gap: 11px; background: var(--bg2); border: 0.5px solid var(--border); border-radius: 14px; padding: 12px 13px; margin-bottom: 6px; }
+.item-info { flex: 1; min-width: 0; }
+.item-name { font-size: 13.5px; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.item-sub { font-size: 11px; color: var(--text2); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.chip-btn { padding: 8px 14px; border-radius: 99px; border: none; font-family: var(--display); font-size: 11.5px; font-weight: 700; letter-spacing: 0.02em; flex-shrink: 0; transition: transform 0.12s; }
+.chip-btn:active { transform: scale(0.94); }
+.chip-btn.go { background: var(--accent); color: var(--accent-ink); }
+.chip-btn.del { background: var(--bg3); color: var(--text2); border: 0.5px solid var(--border2); }
+.grams-input { width: 60px !important; padding: 8px 2px !important; text-align: center; flex-shrink: 0; font-variant-numeric: tabular-nums; }
+/* Macro bars */
+.macro-row { margin-bottom: 12px; }
+.macro-head { display: flex; justify-content: space-between; font-size: 12px; margin-bottom: 5px; font-variant-numeric: tabular-nums; }
+.macro-head b { font-weight: 600; }
+.macro-track { height: 6px; background: var(--bg3); border-radius: 99px; overflow: hidden; }
+.macro-fill { height: 100%; border-radius: 99px; transition: width 0.5s cubic-bezier(0.2,0.7,0.2,1); }
+/* Onboarding */
+.ob-wrap { min-height: calc(100vh - 60px); display: flex; flex-direction: column; justify-content: center; padding-bottom: 40px; }
+.ob-logo { font-family: var(--display); font-weight: 700; font-size: 14px; letter-spacing: 0.06em; color: var(--accent); margin-bottom: 30px; }
+.ob-title { font-family: var(--display); font-size: clamp(30px, 9vw, 38px); font-weight: 700; letter-spacing: -0.04em; line-height: 1.06; margin-bottom: 10px; }
+.ob-sub { color: var(--text2); font-size: 14px; margin-bottom: 28px; max-width: 40ch; }
+.dots { display: flex; gap: 6px; margin-bottom: 24px; }
+.dot { width: 24px; height: 3px; border-radius: 99px; background: var(--bg4); transition: background 0.2s; }
+.dot.on { background: var(--accent); }
+.tpl-card { display: block; width: 100%; text-align: left; background: var(--bg2); border: 0.5px solid var(--border); border-radius: var(--radius); padding: 17px; margin-bottom: 9px; color: var(--text); transition: border-color 0.15s; }
+.tpl-card.sel { border-color: rgba(226,193,112,0.55); background: linear-gradient(120deg, var(--accent-dim), var(--bg2) 60%); }
+.tpl-name { font-family: var(--display); font-weight: 700; font-size: 15px; }
+.tpl-sub { font-size: 12px; color: var(--text2); margin-top: 3px; }
+/* Misc */
+.empty { text-align: center; color: var(--text3); font-size: 13px; padding: 26px 12px; }
+.toast { position: fixed; bottom: 104px; left: 50%; transform: translateX(-50%) translateY(16px); background: var(--bg4); border: 0.5px solid var(--border2); color: var(--text); padding: 11px 20px; border-radius: 99px; font-size: 13px; font-weight: 600; opacity: 0; transition: all 0.25s; z-index: 99; pointer-events: none; white-space: nowrap; box-shadow: 0 12px 34px -12px rgba(0,0,0,0.7); }
+.toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+.topbar { display: flex; justify-content: space-between; align-items: flex-start; }
+.gear { background: var(--bg2); border: 0.5px solid var(--border2); border-radius: 50%; width: 38px; height: 38px; color: var(--text2); font-size: 16px; flex-shrink: 0; }
+.warn-card { border-color: rgba(232,166,76,0.4); }
+.warn-card .card-title { color: var(--amber); }
+.day-grid { display: grid; grid-template-columns: 84px minmax(0,1fr); gap: 8px; align-items: center; margin-bottom: 8px; }
+.day-lbl { font-family: var(--display); font-weight: 600; font-size: 12px; letter-spacing: 0.06em; text-transform: uppercase; color: var(--text2); }
+select { background-image: none; }
+@media (prefers-reduced-motion: reduce) { *, #app > * { transition: none !important; animation: none !important; } }
 </style>
 </head>
 <body>
-<div id="app">
-  <div class="scroll-area">
-    <div id="sec-today" class="section active"></div>
-    <div id="sec-schedule" class="section"></div>
-    <div id="sec-supplements" class="section"></div>
-    <div id="sec-history" class="section"></div>
-    <div id="sec-health" class="section"></div>
-    <div id="sec-diet" class="section"></div>
-  </div>
-  <div class="tab-bar">
-    <button class="tab active" onclick="nav('today',0)" id="tab-0">
-      <svg viewBox="0 0 24 24"><path d="M13 2L3 14h9l-1 8 10-12h-9l1-8z"/></svg>Today
-    </button>
-    <button class="tab" onclick="nav('schedule',1)" id="tab-1">
-      <svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/></svg>Schedule
-    </button>
-    <button class="tab" onclick="nav('supplements',2)" id="tab-2">
-      <svg viewBox="0 0 24 24"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>Supps
-    </button>
-    <button class="tab" onclick="nav('history',3)" id="tab-3">
-      <svg viewBox="0 0 24 24"><path d="M3 3v18h18"/><path d="M7 16l4-4 4 4 4-6"/></svg>History
-    </button>
-    <button class="tab" onclick="nav('health',4)" id="tab-4">
-      <svg viewBox="0 0 24 24"><path d="M22 12h-4l-3 9L9 3l-3 9H2"/></svg>Health
-    </button>
-    <button class="tab" onclick="nav('diet',5)" id="tab-5">
-      <svg viewBox="0 0 24 24"><path d="M18 8h1a4 4 0 010 8h-1M2 8h16v9a4 4 0 01-4 4H6a4 4 0 01-4-4V8z"/><path d="M6 1v3M10 1v3M14 1v3"/></svg>Diet
-    </button>
-  </div>
-</div>
+<div id="app"></div>
 <div class="toast" id="toast"></div>
-
+<div class="tabbar" id="tabbar" style="display:none">
+  <button class="tab active" id="tab-today" onclick="nav('today')"><svg viewBox="0 0 24 24"><path d="M13 2L4.5 12.5H11l-1 9.5L18.5 11H12l1-9z"/></svg>Today</button>
+  <button class="tab" id="tab-plan" onclick="nav('plan')"><svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="17" rx="2"/><path d="M8 2v4M16 2v4M3 9h18"/></svg>Plan</button>
+  <button class="tab" id="tab-diet" onclick="nav('diet')"><svg viewBox="0 0 24 24"><path d="M18 8h1a4 4 0 010 8h-1M2 8h16v9a4 4 0 01-4 4H6a4 4 0 01-4-4V8z"/><path d="M6 1v3M10 1v3M14 1v3"/></svg>Diet</button>
+  <button class="tab" id="tab-supps" onclick="nav('supps')"><svg viewBox="0 0 24 24"><rect x="3" y="8" width="18" height="8" rx="4" transform="rotate(-45 12 12)"/><path d="M8.5 15.5l7-7"/></svg>Supps</button>
+  <button class="tab" id="tab-health" onclick="nav('health')"><svg viewBox="0 0 24 24"><path d="M22 12h-4l-3 9L9 3l-3 9H2"/></svg>Health</button>
+  <button class="tab" id="tab-recover" onclick="nav('recover')"><svg viewBox="0 0 24 24"><path d="M20.8 4.6a5.5 5.5 0 00-7.8 0L12 5.7l-1-1.1a5.5 5.5 0 00-7.8 7.8l1 1.1L12 21l7.8-7.5 1-1.1a5.5 5.5 0 000-7.8z"/></svg>Recover</button>
+  <button class="tab" id="tab-history" onclick="nav('history')"><svg viewBox="0 0 24 24"><path d="M3 3v18h18"/><path d="M7 16l4-4 4 4 4-6"/></svg>History</button>
+</div>
 <script>
-const DAYS = ['Sunday','Monday','Tuesday','Wednesday','Thursday','Friday','Saturday'];
-const schedule = {
-  Monday: { type:'train', title:'Push', sub:'Chest · Shoulders · Triceps', exercises:[
-    {name:'Incline dumbbell press', sets:4, reps:'8–12'},
-    {name:'Cable chest fly', sets:3, reps:'12–15'},
-    {name:'Dumbbell shoulder press', sets:4, reps:'8–12'},
-    {name:'Lateral raises', sets:4, reps:'15–20'},
-    {name:'Front raises', sets:3, reps:'12–15'},
-    {name:'Tricep pushdown', sets:3, reps:'12–15'},
-  ]},
-  Tuesday: { type:'train', title:'Pull', sub:'Back · Biceps (priority)', exercises:[
-    {name:'Lat pulldown wide grip', sets:4, reps:'8–12'},
-    {name:'Seated cable row', sets:4, reps:'8–12'},
-    {name:'Single arm dumbbell row', sets:3, reps:'10–12'},
-    {name:'Face pulls', sets:4, reps:'15–20'},
-    {name:'Reverse fly machine', sets:3, reps:'12–15'},
-    {name:'Barbell curl', sets:3, reps:'12–15'},
-  ]},
-  Wednesday: { type:'train', title:'Legs', sub:'Spine-friendly · No heavy spinal load', exercises:[
-    {name:'Leg press feet high', sets:4, reps:'10–12'},
-    {name:'Leg extension', sets:3, reps:'12–15'},
-    {name:'Lying leg curl', sets:3, reps:'12–15'},
-    {name:'Hip abductor machine', sets:3, reps:'15–20'},
-    {name:'Calf raises', sets:4, reps:'15–20'},
-    {name:'Dead bug core', sets:3, reps:'10 each side'},
-  ]},
-  Thursday: { type:'cycle', title:'Outdoor cycling', sub:'45–60 min · Moderate pace · Fat burn zone · Before 7am or after sunset' },
-  Friday: { type:'train', title:'Upper', sub:'Back + Shoulders priority', exercises:[
-    {name:'Pull-ups or assisted pull-ups', sets:4, reps:'6–10'},
-    {name:'Cable pullover', sets:3, reps:'12–15'},
-    {name:'Chest supported row', sets:4, reps:'10–12'},
-    {name:'Arnold press', sets:3, reps:'10–12'},
-    {name:'Upright row light', sets:3, reps:'12–15'},
-    {name:'Rear delt fly', sets:3, reps:'15–20'},
-  ]},
-  Saturday: { type:'train', title:'Arms + Core', sub:'Biceps · Triceps · Core', exercises:[
-    {name:'EZ bar curl', sets:4, reps:'10–12'},
-    {name:'Hammer curl', sets:3, reps:'12–15'},
-    {name:'Incline dumbbell curl', sets:3, reps:'12–15'},
-    {name:'Skull crushers', sets:4, reps:'10–12'},
-    {name:'Overhead tricep extension', sets:3, reps:'12–15'},
-    {name:'Cable crunch', sets:3, reps:'15–20'},
-    {name:'Bird dog', sets:3, reps:'10 each side'},
-  ]},
-  Sunday: { type:'cycle', title:'Easy ride + injection', sub:'30–45 min easy pace · Retatrutide injection day · Stay hydrated' },
-};
+/* ============ storage (localStorage w/ in-memory fallback for previews) ============ */
+const _mem = {};
+let _ls = null;
+try { localStorage.setItem('_t','1'); localStorage.removeItem('_t'); _ls = localStorage; } catch {}
+function get(k) { try { return _ls ? JSON.parse(_ls.getItem(k)) : (_mem[k] ?? null); } catch { return null; } }
+function set(k,v) { try { if (_ls) _ls.setItem(k, JSON.stringify(v)); else _mem[k] = JSON.parse(JSON.stringify(v)); } catch {} }
+function del(k) { try { if (_ls) _ls.removeItem(k); else delete _mem[k]; } catch {} }
 
-const supplements = [
-  {name:'D3 + K2', time:'Morning with breakfast', dose:'As directed on label', slot:'morning', emoji:'☀️'},
-  {name:'Multivitamin', time:'Morning with breakfast', dose:'As directed on label', slot:'morning', emoji:'🌅'},
-  {name:'Creatine monohydrate', time:'With any meal', dose:'5g daily — every day', slot:'morning', emoji:'💊'},
-  {name:'Omega-3', time:'Lunch or dinner with food', dose:'2–3g EPA/DHA daily', slot:'noon', emoji:'🐟'},
-  {name:'Magnesium glycinate', time:'Night before bed', dose:'As directed on label', slot:'night', emoji:'🌙'},
+const DAYS = ['Monday','Tuesday','Wednesday','Thursday','Friday','Saturday','Sunday'];
+const todayStr = () => new Date().toISOString().slice(0,10);
+const todayDay = () => DAYS[(new Date().getDay() + 6) % 7];
+function showToast(msg) { const t = document.getElementById('toast'); t.textContent = msg; t.classList.add('show'); clearTimeout(t._h); t._h = setTimeout(() => t.classList.remove('show'), 1800); }
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const uid = () => Math.random().toString(36).slice(2, 9);
+
+/* ============ data model ============ */
+// profile: {name, kcalGoal, proteinGoal}
+// sessions: [{id, name, type:'gym'|'cardio', sub, exercises:[{name,sets,reps}]}]
+// plan: {Monday: sessionId | 'rest', ...}
+// choice_<date>: sessionId | 'rest'
+// history: [{date, sessionId, name, type, planned, data, totalSets}]
+// supps: [{id, name, slot}] ; supp_<date>: {id:true}
+// meals, diet_<date>, kcal cached in profile
+
+const TEMPLATES = [
+  { id:'ppl5', name:'5-day split + cardio', sub:'Push · Pull · Legs · Upper · Arms — cardio & rest between',
+    sessions: [
+      {name:'Push', type:'gym', sub:'Chest · Shoulders · Triceps', exercises:[['Incline dumbbell press',4,'8–12'],['Flat bench press',3,'8–12'],['Shoulder press',4,'8–12'],['Lateral raises',4,'15–20'],['Tricep pushdown',3,'12–15']]},
+      {name:'Pull', type:'gym', sub:'Back · Biceps', exercises:[['Lat pulldown',4,'8–12'],['Seated cable row',4,'8–12'],['Single arm row',3,'10–12'],['Face pulls',3,'15–20'],['Bicep curl',4,'10–12']]},
+      {name:'Legs', type:'gym', sub:'Quads · Hamstrings · Calves', exercises:[['Leg press',4,'10–12'],['Leg extension',3,'12–15'],['Lying leg curl',3,'12–15'],['Hip abductor',3,'15–20'],['Calf raises',4,'15–20']]},
+      {name:'Upper', type:'gym', sub:'Back + Shoulders', exercises:[['Pull-ups',4,'6–10'],['Chest supported row',4,'10–12'],['Arnold press',3,'10–12'],['Rear delt fly',3,'15–20']]},
+      {name:'Arms + Core', type:'gym', sub:'Biceps · Triceps · Core', exercises:[['EZ bar curl',4,'10–12'],['Hammer curl',3,'12–15'],['Skull crushers',4,'10–12'],['Cable crunch',3,'15–20'],['Plank',3,'45s']]},
+      {name:'Cardio', type:'cardio', sub:'Cycling, run, or brisk walk · 45–60 min', exercises:[]},
+    ],
+    plan: ['Push','Pull','Legs','Cardio','Upper','Arms + Core','Cardio'] },
+  { id:'fb3', name:'3-day full body', sub:'Full body A/B/C — great for busy weeks',
+    sessions: [
+      {name:'Full Body A', type:'gym', sub:'Squat pattern focus', exercises:[['Leg press',4,'8–12'],['Bench press',3,'8–12'],['Seated row',3,'10–12'],['Lateral raises',3,'15–20'],['Plank',3,'45s']]},
+      {name:'Full Body B', type:'gym', sub:'Hinge pattern focus', exercises:[['Romanian deadlift',4,'8–12'],['Shoulder press',3,'8–12'],['Lat pulldown',3,'10–12'],['Leg curl',3,'12–15'],['Bicep curl',3,'12–15']]},
+      {name:'Full Body C', type:'gym', sub:'Pump & accessories', exercises:[['Incline press',3,'10–12'],['Cable row',3,'10–12'],['Leg extension',3,'12–15'],['Tricep pushdown',3,'12–15'],['Cable crunch',3,'15–20']]},
+      {name:'Cardio', type:'cardio', sub:'Any cardio you enjoy · 30–45 min', exercises:[]},
+    ],
+    plan: ['Full Body A','rest','Full Body B','Cardio','Full Body C','rest','Cardio'] },
+  { id:'blank', name:'Start from scratch', sub:'Build your own sessions and weekly plan', sessions: [], plan: ['rest','rest','rest','rest','rest','rest','rest'] },
 ];
 
-const checkSVG = '<svg viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"/></svg>';
-let activeDay = DAYS[new Date().getDay()];
-let currentTab = 0;
-
-function todayStr() { return new Date().toISOString().split('T')[0]; }
-function todayDay() { return DAYS[new Date().getDay()]; }
-function get(k) { try { return JSON.parse(localStorage.getItem(k)); } catch { return null; } }
-function set(k,v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch {} }
-
-function showToast(msg) {
-  const t = document.getElementById('toast');
-  t.textContent = msg;
-  t.classList.add('show');
-  setTimeout(() => t.classList.remove('show'), 2000);
+function applyTemplate(tplId) {
+  const tpl = TEMPLATES.find(t => t.id === tplId);
+  const sessions = tpl.sessions.map(s => ({ id: uid(), name: s.name, type: s.type, sub: s.sub, exercises: s.exercises.map(e => ({name: e[0], sets: e[1], reps: String(e[2])})) }));
+  const plan = {};
+  DAYS.forEach((d, i) => {
+    const slot = tpl.plan[i];
+    if (slot === 'rest') plan[d] = 'rest';
+    else { const s = sessions.find(x => x.name === slot); plan[d] = s ? s.id : 'rest'; }
+  });
+  set('sessions', sessions); set('plan', plan);
 }
 
-function nav(sec, idx) {
-  document.querySelectorAll('.section').forEach(s => s.classList.remove('active'));
+const sessions = () => get('sessions') || [];
+const plan = () => get('plan') || {};
+const planB = () => get('planB'); // null = single-week mode
+function currentWeekKey() {
+  if (!planB()) return 'A';
+  const weekNum = Math.floor((Date.now() - new Date('2024-01-01').getTime()) / (7 * 86400000));
+  const flip = get('week_flip') ? 1 : 0;
+  return (weekNum + flip) % 2 === 0 ? 'A' : 'B';
+}
+const activePlan = () => currentWeekKey() === 'B' ? (planB() || plan()) : plan();
+const profile = () => get('profile');
+const sessionById = id => sessions().find(s => s.id === id);
+const glyph = s => s === 'rest' ? '🌙' : (s && s.type === 'cardio' ? '🏃' : '🏋️');
+
+/* ============ nav ============ */
+let view = 'today';
+function nav(v) {
+  view = v;
   document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
-  document.getElementById('sec-' + sec).classList.add('active');
-  document.getElementById('tab-' + idx).classList.add('active');
-  currentTab = idx;
-  if (sec === 'today') renderToday();
-  else if (sec === 'schedule') renderSchedule();
-  else if (sec === 'supplements') renderSupplements();
-  else if (sec === 'history') renderHistory();
-  else if (sec === 'health') renderHealth();
-  else if (sec === 'diet') renderDiet();
+  const tb = document.getElementById('tab-' + v);
+  if (tb) tb.classList.add('active');
+  render();
+}
+function render() {
+  if (!profile()) { document.getElementById('tabbar').style.display = 'none'; renderOnboarding(); return; }
+  document.getElementById('tabbar').style.display = 'flex';
+  ({today: renderToday, plan: renderPlan, diet: renderDiet, health: renderHealth, history: renderHistory, settings: renderSettings, editsession: renderSessionEditor, supps: renderSupps, recover: renderRecover}[view] || renderToday)();
 }
 
-function renderWorkout(day, container, saveBtn) {
-  const sched = schedule[day];
-  if (!sched) { container.innerHTML = '<div class="empty">Rest day — take it easy!</div>'; return; }
-  if (sched.type === 'cycle') {
-    container.innerHTML = `<div class="rest-view"><div class="rest-icon">🚴</div><div class="rest-title">${sched.title}</div><div class="rest-sub">${sched.sub}</div></div>`;
-    return;
+/* ============ onboarding ============ */
+let ob = { step: 0, name: '', tpl: 'ppl5', kcal: 2200, protein: 150 };
+function renderOnboarding() {
+  const el = document.getElementById('app');
+  const dots = `<div class="dots">${[0,1,2].map(i => `<div class="dot ${i <= ob.step ? 'on' : ''}"></div>`).join('')}</div>`;
+  if (ob.step === 0) {
+    el.innerHTML = `<div class="ob-wrap"><div class="ob-logo">● FitTrack</div>${dots}
+    <div class="ob-title">Train. Fuel.<br>Recover.</div>
+    <div class="ob-sub">Your workouts, meals, and watch data — one place. Let's set you up in under a minute.</div>
+    <label>What should we call you?</label>
+    <input id="ob-name" placeholder="Your name" value="${esc(ob.name)}" autocomplete="given-name">
+    <div style="height:22px"></div>
+    <button class="btn btn-primary" onclick="obNext()">Continue</button></div>`;
+  } else if (ob.step === 1) {
+    el.innerHTML = `<div class="ob-wrap"><div class="ob-logo">● FitTrack</div>${dots}
+    <div class="ob-title">Pick your starting plan</div>
+    <div class="ob-sub">Every session, exercise, and day is editable later.</div>
+    ${TEMPLATES.map(t => `<button class="tpl-card ${ob.tpl === t.id ? 'sel' : ''}" onclick="ob.tpl='${t.id}';renderOnboarding()"><div class="tpl-name">${t.name}</div><div class="tpl-sub">${t.sub}</div></button>`).join('')}
+    <div style="height:14px"></div>
+    <button class="btn btn-primary" onclick="obNext()">Continue</button>
+    <button class="btn btn-ghost" onclick="ob.step=0;renderOnboarding()">Back</button></div>`;
+  } else {
+    el.innerHTML = `<div class="ob-wrap"><div class="ob-logo">● FitTrack</div>${dots}
+    <div class="ob-title">Daily targets</div>
+    <div class="ob-sub">Used by the Diet tab to track your intake. Rough numbers are fine — adjust anytime.</div>
+    <label>Calories per day</label>
+    <input id="ob-kcal" type="number" inputmode="numeric" value="${ob.kcal}">
+    <label>Protein per day (g)</label>
+    <input id="ob-protein" type="number" inputmode="numeric" value="${ob.protein}">
+    <div style="height:22px"></div>
+    <button class="btn btn-primary" onclick="obFinish()">Start training</button>
+    <button class="btn btn-ghost" onclick="ob.step=1;renderOnboarding()">Back</button></div>`;
   }
-  const saved = get('log_' + todayStr() + '_' + day) || {};
-  let html = '';
-  sched.exercises.forEach((ex, ei) => {
-    let setsHtml = '';
-    for (let si = 0; si < ex.sets; si++) {
-      const key = ei + '_' + si;
-      const val = saved[key] || {kg:'', reps:'', done:false};
-      setsHtml += `<div class="set-row">
-        <div class="set-num">Set ${si+1}</div>
-        <div class="set-input-group">
-          <input type="number" inputmode="decimal" placeholder="kg" id="kg_${ei}_${si}" value="${val.kg}" min="0" step="0.5">
-          <span class="set-sep">×</span>
-          <input type="number" inputmode="numeric" placeholder="reps" id="rp_${ei}_${si}" value="${val.reps}" min="0">
-        </div>
-        <div class="set-check ${val.done ? 'done' : ''}" onclick="this.classList.toggle('done')" data-key="${key}">${checkSVG}</div>
-      </div>`;
-    }
-    html += `<div class="exercise-card"><div class="ex-name">${ex.name}</div><div class="ex-meta">${ex.sets} sets · ${ex.reps} reps</div><div class="sets-grid">${setsHtml}</div></div>`;
-  });
-  container.innerHTML = html;
-  if (saveBtn) {
-    const btn = document.createElement('button');
-    btn.className = 'save-btn';
-    btn.textContent = 'Save workout';
-    btn.onclick = () => saveWorkout(day, sched);
-    container.appendChild(btn);
+}
+function obNext() {
+  if (ob.step === 0) { ob.name = document.getElementById('ob-name').value.trim(); if (!ob.name) { showToast('Enter your name'); return; } ob.step = 1; }
+  else if (ob.step === 1) ob.step = 2;
+  renderOnboarding();
+}
+async function obFinish() {
+  const kcal = parseInt(document.getElementById('ob-kcal').value) || 2200;
+  const protein = parseInt(document.getElementById('ob-protein').value) || 150;
+  applyTemplate(ob.tpl);
+  set('profile', {name: ob.name, kcalGoal: kcal, proteinGoal: protein});
+  // Ask for notification permission right away (must ride on a user tap)
+  if (typeof Notification !== 'undefined' && Notification.permission === 'default') {
+    try {
+      const perm = await Notification.requestPermission();
+      if (perm === 'granted') new Notification('FitTrack', {body: 'Notifications are on — supplement reminders will reach you here.'});
+    } catch {}
   }
+  set('notif_prompted', true);
+  showToast('Welcome, ' + ob.name + ' 👋');
+  nav('today');
 }
 
-function saveWorkout(day, sched) {
-  const data = {};
-  let totalSets = 0;
-  sched.exercises.forEach((ex, ei) => {
-    for (let si = 0; si < ex.sets; si++) {
-      const kgEl = document.getElementById('kg_' + ei + '_' + si);
-      const rpEl = document.getElementById('rp_' + ei + '_' + si);
-      const doneEl = document.querySelector(`.set-check[data-key="${ei}_${si}"]`);
-      const kg = kgEl ? kgEl.value : '';
-      const reps = rpEl ? rpEl.value : '';
-      const done = doneEl ? doneEl.classList.contains('done') : false;
-      data[ei + '_' + si] = {kg, reps, done, exName: ex.name};
-      if (kg || reps) totalSets++;
-    }
-  });
-  set('log_' + todayStr() + '_' + day, data);
-  const history = get('workout_history') || [];
-  const idx = history.findIndex(h => h.date === todayStr() && h.day === day);
-  const entry = {date: todayStr(), day, title: sched.title, data, totalSets};
-  if (idx >= 0) history[idx] = entry; else history.unshift(entry);
-  set('workout_history', pruneHistory(history));
-  showToast('Workout saved ✓');
-}
+/* ============ today ============ */
+function greeting() { const h = new Date().getHours(); return h < 12 ? 'Good morning' : h < 18 ? 'Good afternoon' : 'Good evening'; }
 
 function renderToday() {
-  const day = todayDay();
-  let sched = schedule[day];
-  const el = document.getElementById('sec-today');
-  const now = new Date();
-  const timeStr = now.toLocaleDateString('en-GB', {weekday:'long', day:'numeric', month:'long'});
-  let html = `<h1>Today</h1><div class="subtitle">${timeStr}</div>`;
-  const swapped = get('swap_' + todayStr());
-  const gymSwap = get('gymswap_' + todayStr()); // e.g. 'Monday' = do Monday's Push today
-  const isTrainDay = sched && sched.type === 'train';
-  const isCycleDay = sched && sched.type === 'cycle';
-
-  // Cycling day swapped to a gym workout
-  if (gymSwap && isCycleDay && schedule[gymSwap]) {
-    const gw = schedule[gymSwap];
-    html += `<div class="today-banner"><div><div class="today-banner-text">💪 Training (swapped)</div><div class="today-banner-title">${gw.title} — instead of ${sched.title}</div></div></div>`;
-    html += `<button class="notif-btn" onclick="undoGymSwap()">↩️ Undo — back to cycling</button>`;
-    el.innerHTML = html;
-    const workoutDiv = document.createElement('div');
-    el.appendChild(workoutDiv);
-    renderWorkout(gymSwap, workoutDiv, true);
-    return;
+  const el = document.getElementById('app');
+  const p = profile();
+  const dateStr = new Date().toLocaleDateString('en-GB', {weekday:'long', day:'numeric', month:'long'});
+  const choice = get('choice_' + todayStr());
+  const plannedId = activePlan()[todayDay()];
+  const planned = plannedId === 'rest' ? 'rest' : sessionById(plannedId);
+  let html = `<div class="topbar"><div><div class="eyebrow">${greeting()}, ${esc(p.name)}</div><h1>${dateStr.split(' ')[0]}</h1><div class="subtitle">${dateStr}</div></div><button class="gear" onclick="nav('settings')">⚙︎</button></div>`;
+  // One-time notification prompt for users who installed the app but haven't been asked yet
+  if (typeof Notification !== 'undefined' && Notification.permission === 'default' && !get('notif_prompted')) {
+    html += `<div class="card" style="border-color:var(--accent)"><div class="card-title">🔔 Turn on notifications?</div><div class="card-sub" style="margin-bottom:10px">Get reminded when each supplement is due.</div><div class="row"><button class="chip-btn go" onclick="promptNotifs()">Enable</button><button class="chip-btn del" onclick="set('notif_prompted', true); renderToday()">Not now</button></div></div>`;
   }
 
-  if (swapped && isTrainDay) {
-    const streak = cyclingSwapStreak();
-    html += `<div class="today-banner" style="background:var(--green-bg);border-color:rgba(34,197,94,0.3)"><div><div class="today-banner-text" style="color:var(--green-light)">🚴 Cycling (swapped)</div><div class="today-banner-title">Instead of ${sched.title}</div></div></div>`;
-    if (streak >= 2) html += `<div class="card" style="border-color:rgba(217,119,6,0.4)"><div class="card-title" style="color:var(--amber)">⚠️ ${streak} gym days swapped in a row</div><div class="card-sub">Cycling counts, but don't let the weights slide too long — muscle retention needs resistance work.</div></div>`;
-    html += `<div class="rest-view"><div class="rest-icon">🚴</div><div class="rest-title">Outdoor cycling</div><div class="rest-sub">45–60 min · Moderate pace · Before 7am or after sunset</div></div>
-    <button class="notif-btn" onclick="undoSwap()">↩️ Undo — back to ${sched.title}</button>`;
+  if (!choice) {
+    // Signature moment: ask first
+    html += `<div class="chooser-hero"><div class="q">What's your<br><em>training</em> today?</div><div class="subtitle" style="margin-top:6px">Plan says ${planned === 'rest' ? 'rest day' : planned ? esc(planned.name) : 'nothing yet'} — your call.</div></div>`;
+    const opts = sessions().slice();
+    const ordered = planned && planned !== 'rest' ? [planned, ...opts.filter(s => s.id !== planned.id)] : opts;
+    html += ordered.map(s => `<button class="sess-card ${planned !== 'rest' && planned && s.id === planned.id ? 'planned' : ''}" onclick="chooseSession('${s.id}')">${planned !== 'rest' && planned && s.id === planned.id ? '<span class="planned-pill">PLANNED</span>' : ''}<div class="sess-glyph">${glyph(s)}</div><div><div class="sess-name">${esc(s.name)}</div><div class="sess-sub">${esc(s.sub || (s.type === 'cardio' ? 'Cardio session' : 'Gym session'))}</div></div></button>`).join('');
+    html += `<button class="sess-card ${planned === 'rest' ? 'planned' : ''}" onclick="chooseSession('rest')">${planned === 'rest' ? '<span class="planned-pill">PLANNED</span>' : ''}<div class="sess-glyph">🌙</div><div><div class="sess-name">Rest day</div><div class="sess-sub">Recovery counts as training too</div></div></button>`;
+    if (!sessions().length) html += `<div class="empty">No sessions yet — create your first in the Plan tab.</div>`;
     el.innerHTML = html;
     return;
   }
 
-  if (sched) {
-    const badgeClass = sched.type === 'cycle' ? 'badge-green' : 'badge-blue';
-    const badgeText = sched.type === 'cycle' ? '🚴 Cycling' : '💪 Training';
-    html += `<div class="today-banner"><div><div class="today-banner-text">${badgeText}</div><div class="today-banner-title">${sched.title}</div></div></div>`;
-  }
-  el.innerHTML = html;
-  if (isTrainDay) {
-    const swapBtn = document.createElement('button');
-    swapBtn.className = 'notif-btn';
-    swapBtn.textContent = '🚴 Swap today for cycling instead';
-    swapBtn.onclick = doSwap;
-    el.appendChild(swapBtn);
-  }
-  if (isCycleDay) {
-    const picker = document.createElement('div');
-    let opts = DAYS.filter(d => schedule[d] && schedule[d].type === 'train')
-      .map(d => `<button class="food-btn log" style="margin:3px" onclick="doGymSwap('${d}')">${schedule[d].title}</button>`).join('');
-    picker.innerHTML = `<div class="card" style="margin-top:12px"><div class="card-title">💪 Feel like the gym instead?</div><div class="card-sub" style="margin-bottom:8px">Pick a workout to do today:</div><div style="display:flex;flex-wrap:wrap">${opts}</div></div>`;
-    el.appendChild(picker);
-  }
-  const workoutDiv = document.createElement('div');
-  el.appendChild(workoutDiv);
-  renderWorkout(day, workoutDiv, sched && sched.type === 'train');
-}
-
-function renderSchedule() {
-  const el = document.getElementById('sec-schedule');
-  const today = todayDay();
-  let dayChips = DAYS.map(d => `<div class="day-chip ${d === activeDay ? 'active' : ''} ${d === today ? 'today-chip' : ''}" onclick="selectDay('${d}')">${d.slice(0,3)}</div>`).join('');
-  el.innerHTML = `<h1>Schedule</h1><div class="subtitle">Your weekly plan</div><div class="day-scroll">${dayChips}</div><div id="sched-content"></div>`;
-  const content = document.getElementById('sched-content');
-  const sched = schedule[activeDay];
-  if (sched) {
-    const badgeClass = sched.type === 'cycle' ? 'badge-green' : 'badge-blue';
-    const icon = sched.type === 'cycle' ? '🚴' : '💪';
-    content.innerHTML = `<div style="margin-bottom:12px"><span class="badge ${badgeClass}">${icon} ${sched.title}</span><div class="card-sub">${sched.sub}</div></div>`;
-  }
-  const workoutDiv = document.createElement('div');
-  content.appendChild(workoutDiv);
-  renderWorkout(activeDay, workoutDiv, activeDay === today && sched && sched.type === 'train');
-}
-
-function selectDay(day) {
-  activeDay = day;
-  renderSchedule();
-}
-
-function renderSupplements() {
-  const el = document.getElementById('sec-supplements');
-  const key = 'supp_' + todayStr();
-  const saved = get(key) || {};
-  const groups = {morning: [], noon: [], night: []};
-  supplements.forEach((s, i) => groups[s.slot].push({...s, i}));
-  const groupLabels = {morning: 'Morning', noon: 'Afternoon', night: 'Night'};
-  let html = `<h1>Supplements</h1><div class="subtitle">Track your daily intake</div>
-  <button class="notif-btn" onclick="requestNotif()">🔔 Enable daily reminders</button>
-  <div class="notif-status" id="notif-status">Get notified at the right times each day</div>`;
-  ['morning','noon','night'].forEach(slot => {
-    html += `<div class="section-label">${groupLabels[slot]}</div>`;
-    groups[slot].forEach(s => {
-      const done = saved[s.i] ? 'done' : '';
-      html += `<div class="supp-row">
-        <div class="supp-icon ${s.slot}">${s.emoji}</div>
-        <div class="supp-info">
-          <div class="supp-name">${s.name}</div>
-          <div class="supp-time">${s.time}</div>
-          <div class="supp-dose">${s.dose}</div>
-        </div>
-        <div class="supp-check ${done}" onclick="toggleSupp(${s.i})" id="sc_${s.i}">${checkSVG}</div>
-      </div>`;
-    });
-  });
-  el.innerHTML = html;
-}
-
-function toggleSupp(i) {
-  const key = 'supp_' + todayStr();
-  const saved = get(key) || {};
-  saved[i] = !saved[i];
-  set(key, saved);
-  const el = document.getElementById('sc_' + i);
-  if (saved[i]) { el.classList.add('done'); showToast('Taken ✓'); }
-  else el.classList.remove('done');
-}
-
-function requestNotif() {
-  const status = document.getElementById('notif-status');
-  if (!('Notification' in window)) { status.textContent = 'Notifications not supported on this browser.'; return; }
-  Notification.requestPermission().then(p => {
-    if (p === 'granted') {
-      status.textContent = '✓ Reminders enabled! You\'ll be notified at the right times.';
-      scheduleNotifs();
+  // A choice was made
+  const streak = cardioStreak();
+  if (choice === 'rest') {
+    html += `<div class="card" style="text-align:center;padding:34px 16px"><div style="font-size:40px;margin-bottom:8px">🌙</div><div class="card-title" style="font-family:var(--display);font-size:18px">Rest day</div><div class="card-sub">Sleep, eat well, recover.</div></div>
+    <button class="link-btn" onclick="changeSession()">Change today's session</button>`;
+  } else {
+    const s = sessionById(choice);
+    if (!s) { del('choice_' + todayStr()); renderToday(); return; }
+    const swapped = planned !== 'rest' && planned && planned.id !== s.id;
+    html += `<div class="card" style="border-color:var(--accent);background:linear-gradient(135deg,var(--accent-dim),var(--bg2) 55%)"><div class="row" style="justify-content:space-between"><div><div class="eyebrow">${s.type === 'cardio' ? 'Cardio' : 'Gym'}${swapped ? ' · swapped from ' + esc(planned.name) : ''}</div><div class="card-title" style="font-family:var(--display);font-size:19px">${esc(s.name)}</div><div class="card-sub">${esc(s.sub || '')}</div></div><button class="link-btn" onclick="changeSession()">Change</button></div></div>`;
+    if (s.type === 'gym' && streak >= 2) html += `<div class="card warn-card"><div class="card-title">⚠️ ${streak} planned gym days went to cardio</div><div class="card-sub">Cardio counts — just don't let resistance work slide for too long.</div></div>`;
+    if (s.type === 'cardio' && streak >= 2) html += `<div class="card warn-card"><div class="card-title">⚠️ ${streak}rd cardio swap in a row</div><div class="card-sub">Muscle keeps you strong — get back under the bar soon.</div></div>`;
+    if (s.type === 'gym') {
+      const saved = (get('log_' + todayStr()) || {});
+      html += s.exercises.map((ex, ei) => {
+        let sets = '';
+        for (let si = 0; si < ex.sets; si++) {
+          const v = (saved[ei] || {})[si] || {};
+          sets += `<div class="set-row"><span class="set-num">Set ${si+1}</span><input type="number" inputmode="decimal" placeholder="kg" value="${v.kg ?? ''}" onchange="logSet(${ei},${si},'kg',this.value)"><span class="set-x">×</span><input type="number" inputmode="numeric" placeholder="reps" value="${v.reps ?? ''}" onchange="logSet(${ei},${si},'reps',this.value)"><button class="set-check ${v.done ? 'done' : ''}" onclick="toggleSet(this,${ei},${si})">✓</button></div>`;
+        }
+        return `<div class="ex-card"><div class="ex-name">${esc(ex.name)}</div><div class="ex-target">${ex.sets} sets · ${esc(ex.reps)} reps</div>${sets}</div>`;
+      }).join('');
+      html += `<button class="btn btn-primary" onclick="finishWorkout()">Finish workout</button>`;
     } else {
-      status.textContent = 'Permission denied — enable in iPhone Settings > Safari > Notifications.';
+      html += `<div class="card"><label>Duration (minutes)</label><input type="number" inputmode="numeric" id="cardio-min" placeholder="45" value="${(get('log_' + todayStr()) || {}).min ?? ''}"><label>Notes</label><input id="cardio-note" placeholder="Route, pace, how it felt…" value="${esc((get('log_' + todayStr()) || {}).note ?? '')}"></div>
+      <button class="btn btn-primary" onclick="finishCardio()">Finish session</button>`;
+    }
+  }
+  el.innerHTML = html;
+}
+
+async function promptNotifs() {
+  set('notif_prompted', true);
+  try {
+    const perm = await Notification.requestPermission();
+    if (perm === 'granted') { showToast('Notifications on 🔔'); new Notification('FitTrack', {body: 'You\'re set — supplement reminders will reach you here.'}); }
+  } catch {}
+  renderToday();
+}
+
+function chooseSession(id) {
+  set('choice_' + todayStr(), id);
+  logHistoryChoice(id);
+  renderToday();
+}
+function changeSession() { del('choice_' + todayStr()); renderToday(); }
+function logHistoryChoice(id) {
+  const plannedId = activePlan()[todayDay()];
+  const s = id === 'rest' ? null : sessionById(id);
+  let history = (get('history') || []).filter(h => h.date !== todayStr());
+  history.unshift({ date: todayStr(), sessionId: id, name: s ? s.name : 'Rest', type: s ? s.type : 'rest', planned: plannedId, totalSets: 0 });
+  set('history', pruneHistory(history));
+}
+function pruneHistory(h) { const cutoff = Date.now() - 92 * 86400000; return h.filter(x => new Date(x.date).getTime() >= cutoff); }
+function cardioStreak() {
+  // consecutive most-recent days where the PLAN said gym but the choice was cardio/rest-swap to cardio
+  const hist = (get('history') || []).slice().sort((a,b) => b.date.localeCompare(a.date));
+  let n = 0;
+  for (const h of hist) {
+    const plannedS = h.planned && h.planned !== 'rest' ? true : false;
+    if (!plannedS) continue;
+    const plannedSession = sessionById(h.planned);
+    if (plannedSession && plannedSession.type === 'gym' && h.type === 'cardio') n++;
+    else break;
+  }
+  return n;
+}
+function logSet(ei, si, field, val) {
+  const key = 'log_' + todayStr();
+  const log = get(key) || {};
+  log[ei] = log[ei] || {}; log[ei][si] = log[ei][si] || {};
+  log[ei][si][field] = val;
+  set(key, log);
+}
+function toggleSet(btn, ei, si) {
+  const key = 'log_' + todayStr();
+  const log = get(key) || {};
+  log[ei] = log[ei] || {}; log[ei][si] = log[ei][si] || {};
+  log[ei][si].done = !log[ei][si].done;
+  set(key, log);
+  btn.classList.toggle('done', log[ei][si].done);
+}
+function finishWorkout() {
+  const log = get('log_' + todayStr()) || {};
+  let total = 0;
+  Object.values(log).forEach(ex => Object.values(ex).forEach(s => { if (s.done || s.kg || s.reps) total++; }));
+  let history = get('history') || [];
+  const h = history.find(x => x.date === todayStr());
+  if (h) { h.totalSets = total; h.data = log; }
+  set('history', pruneHistory(history));
+  showToast('Workout saved — ' + total + ' sets 💪');
+}
+function finishCardio() {
+  const min = document.getElementById('cardio-min').value;
+  const note = document.getElementById('cardio-note').value;
+  set('log_' + todayStr(), {min, note});
+  let history = get('history') || [];
+  const h = history.find(x => x.date === todayStr());
+  if (h) { h.minutes = min; h.note = note; }
+  set('history', pruneHistory(history));
+  showToast('Session saved 🏃');
+}
+function toggleSupp(id) {
+  const key = 'supp_' + todayStr();
+  const d = get(key) || {};
+  d[id] = !d[id];
+  set(key, d);
+  renderSupps();
+}
+
+/* ============ supplements tab ============ */
+function fmtTime(t) {
+  if (!t) return '';
+  const [h, m] = t.split(':').map(Number);
+  const ampm = h >= 12 ? 'PM' : 'AM';
+  return ((h % 12) || 12) + ':' + String(m).padStart(2,'0') + ' ' + ampm;
+}
+function renderSupps() {
+  const el = document.getElementById('app');
+  const all = (get('supps') || []).slice();
+  const today = todayDay();
+  const due = all.filter(s => !s.freq || s.freq === 'daily' || (s.freq === 'weekly' && s.day === today))
+    .sort((a,b) => (a.time||'99').localeCompare(b.time||'99'));
+  const done = get('supp_' + todayStr()) || {};
+  const taken = due.filter(s => done[s.id]).length;
+  const notifOn = typeof Notification !== 'undefined' && Notification.permission === 'granted';
+  let html = `<h1>Supplements</h1><div class="subtitle">${due.length ? taken + ' of ' + due.length + ' taken today' : 'Build your daily stack'}</div>`;
+  if (all.length) {
+    html += `<button class="btn ${notifOn ? 'btn-ghost' : 'btn-primary'}" onclick="enableSuppNotifs()" id="notif-btn">${notifOn ? '🔔 Reminders on' : '🔔 Turn on reminders'}</button>
+    <div class="section-label">Due today</div>`;
+    html += due.length ? due.map(s => `<div class="item-row" onclick="toggleSupp('${s.id}')" style="${done[s.id] ? 'opacity:0.55' : ''}">
+      <div class="sess-glyph" style="width:38px;height:38px;font-size:15px;font-family:var(--display);font-weight:700;color:var(--accent)">${s.time ? fmtTime(s.time).replace(/ (AM|PM)/,'') : '—'}</div>
+      <div class="item-info"><div class="item-name">${esc(s.name)}</div><div class="item-sub">${esc(s.dose || '')}${s.dose && s.time ? ' · ' : ''}${s.time ? fmtTime(s.time) : ''}${s.freq === 'weekly' ? ' · weekly' : ''}</div></div>
+      <button class="set-check ${done[s.id] ? 'done' : ''}">✓</button>
+    </div>`).join('') : '<div class="empty">Nothing due today.</div>';
+  }
+  html += renderCompoundsSection();
+  html += `<div class="section-label">Add supplement</div>
+  <div class="card">
+    <label style="margin-top:0">Name</label><input id="supp-name" placeholder="e.g. Creatine">
+    <label>Dose</label><input id="supp-dose" placeholder="e.g. 5g with breakfast">
+    <label>Time</label><input id="supp-time" type="time" value="08:00">
+    <label>Frequency</label>
+    <select id="supp-freq" onchange="document.getElementById('supp-day-wrap').style.display = this.value === 'weekly' ? 'block' : 'none'"><option value="daily">Every day</option><option value="weekly">Once a week</option></select>
+    <div id="supp-day-wrap" style="display:none"><label>Day of week</label><select id="supp-day">${DAYS.map(d => `<option ${d === today ? 'selected' : ''}>${d}</option>`).join('')}</select></div>
+    <div style="height:14px"></div>
+    <button class="btn btn-primary" onclick="addSupp()">Add to stack</button>
+  </div>`;
+  if (all.length) {
+    html += `<div class="section-label">Manage</div>` + all.map(s => `<div class="item-row"><div class="item-info"><div class="item-name">${esc(s.name)}</div><div class="item-sub">${esc(s.dose || '')}${s.dose ? ' · ' : ''}${s.freq === 'weekly' ? 'weekly (' + (s.day||'').slice(0,3) + ')' : 'daily'}${s.time ? ' · ' + fmtTime(s.time) : ''}</div></div><button class="chip-btn del" onclick="delSupp('${s.id}')">✕</button></div>`).join('');
+  }
+  el.innerHTML = html;
+}
+function addSupp() {
+  const name = document.getElementById('supp-name').value.trim();
+  if (!name) { showToast('Enter a name'); return; }
+  const dose = document.getElementById('supp-dose').value.trim();
+  const time = document.getElementById('supp-time').value;
+  const freq = document.getElementById('supp-freq').value;
+  const day = document.getElementById('supp-day').value;
+  const s = get('supps') || [];
+  s.push({id: uid(), name, dose, time, freq, day: freq === 'weekly' ? day : null});
+  set('supps', s);
+  showToast(name + ' added');
+  renderSupps();
+}
+
+/* ---- compounds / injections log (neutral record-keeping only) ---- */
+function compDue(c) {
+  const today = todayDay();
+  if (c.freq === 'daily') return true;
+  if (c.freq === 'weekly') return c.day === today;
+  if (c.freq === 'monthly') {
+    const logs = (get('comp_log') || []).filter(l => l.compId === c.id);
+    if (!logs.length) return true;
+    const last = logs.sort((a,b) => b.date.localeCompare(a.date))[0].date;
+    return (Date.now() - new Date(last).getTime()) >= 28 * 86400000;
+  }
+  return false;
+}
+function renderCompoundsSection() {
+  const comps = get('comps') || [];
+  const log = (get('comp_log') || []).slice().sort((a,b) => b.date.localeCompare(a.date));
+  const todayLogged = id => log.some(l => l.compId === id && l.date === todayStr());
+  let html = `<div class="section-label">Compounds & injections</div>`;
+  if (comps.length) {
+    const due = comps.filter(c => compDue(c) && !todayLogged(c.id));
+    html += due.length ? due.map(c => `<div class="item-row">
+      <div class="sess-glyph" style="width:38px;height:38px;font-size:16px">💉</div>
+      <div class="item-info"><div class="item-name">${esc(c.name)}</div><div class="item-sub">${esc(c.dose || '')}${c.dose ? ' · ' : ''}${c.freq}${c.freq === 'weekly' ? ' (' + (c.day||'').slice(0,3) + ')' : ''}</div></div>
+      <button class="chip-btn go" onclick="logCompound('${c.id}')">Log</button>
+    </div>`).join('') : '<div class="empty" style="padding:12px">Nothing due — all logged.</div>';
+    const recent = log.slice(0, 8);
+    if (recent.length) {
+      html += `<div class="section-label" style="margin-top:14px">Recent log</div>` + recent.map((l, i) => {
+        const c = comps.find(x => x.id === l.compId);
+        return `<div class="item-row"><div class="item-info"><div class="item-name">${esc(c ? c.name : 'Removed')}</div><div class="item-sub">${l.date}${l.dose ? ' · ' + esc(l.dose) : ''}</div></div><button class="chip-btn del" onclick="delCompLog(${log.indexOf(l)})">✕</button></div>`;
+      }).join('');
+    }
+    html += `<div class="section-label" style="margin-top:14px">Manage compounds</div>` + comps.map(c => `<div class="item-row"><div class="item-info"><div class="item-name">${esc(c.name)}</div><div class="item-sub">${esc(c.dose || '')}${c.dose ? ' · ' : ''}${c.freq}${c.freq === 'weekly' ? ' (' + (c.day||'').slice(0,3) + ')' : ''}</div></div><button class="chip-btn del" onclick="delCompound('${c.id}')">✕</button></div>`).join('');
+  } else {
+    html += `<div class="empty" style="padding:12px">Track prescribed compounds or peptides here — day, dose, and a full log for your doctor visits.</div>`;
+  }
+  html += `<div class="card" style="margin-top:8px">
+    <label style="margin-top:0">Name</label><input id="comp-name" placeholder="e.g. Compound name">
+    <label>Default dose</label><input id="comp-dose" placeholder="e.g. 0.5mg">
+    <label>Schedule</label>
+    <select id="comp-freq" onchange="document.getElementById('comp-day-wrap').style.display = this.value === 'weekly' ? 'block' : 'none'"><option value="daily">Daily</option><option value="weekly">Weekly</option><option value="monthly">Monthly (every ~28 days)</option></select>
+    <div id="comp-day-wrap" style="display:none"><label>Day of week</label><select id="comp-day">${DAYS.map(d => `<option>${d}</option>`).join('')}</select></div>
+    <div style="height:14px"></div>
+    <button class="btn btn-ghost" onclick="addCompound()">＋ Add compound</button>
+  </div>`;
+  return html;
+}
+function addCompound() {
+  const name = document.getElementById('comp-name').value.trim();
+  if (!name) { showToast('Enter a name'); return; }
+  const dose = document.getElementById('comp-dose').value.trim();
+  const freq = document.getElementById('comp-freq').value;
+  const day = document.getElementById('comp-day').value;
+  const c = get('comps') || [];
+  c.push({id: uid(), name, dose, freq, day: freq === 'weekly' ? day : null});
+  set('comps', c);
+  showToast(name + ' added');
+  renderSupps();
+}
+function delCompound(id) { set('comps', (get('comps')||[]).filter(c => c.id !== id)); renderSupps(); }
+function logCompound(id) {
+  const c = (get('comps')||[]).find(x => x.id === id);
+  const dose = prompt('Dose for today\'s ' + c.name + ':', c.dose || '');
+  if (dose === null) return;
+  const log = get('comp_log') || [];
+  log.push({compId: id, date: todayStr(), dose: dose.trim()});
+  set('comp_log', log);
+  showToast(c.name + ' logged ✓');
+  renderSupps();
+}
+function delCompLog(i) { const log = get('comp_log') || []; log.splice(i, 1); set('comp_log', log); renderSupps(); }
+function delSupp(id) { set('supps', (get('supps')||[]).filter(s => s.id !== id)); renderSupps(); }
+async function enableSuppNotifs() {
+  if (typeof Notification === 'undefined') { showToast('Notifications not supported here'); return; }
+  const perm = await Notification.requestPermission();
+  if (perm === 'granted') { showToast('Reminders on 🔔'); new Notification('FitTrack', {body: 'Reminders are set — you\'ll be pinged when each supplement is due.'}); }
+  else showToast('Permission not granted');
+  renderSupps();
+}
+// Reminder loop: checks every 30s while the app is open
+setInterval(() => {
+  if (typeof Notification === 'undefined' || Notification.permission !== 'granted') return;
+  const now = new Date();
+  const hhmm = String(now.getHours()).padStart(2,'0') + ':' + String(now.getMinutes()).padStart(2,'0');
+  const supps = get('supps') || [];
+  const done = get('supp_' + todayStr()) || {};
+  const notified = get('notified_' + todayStr()) || {};
+  let changed = false;
+  supps.forEach(s => {
+    const dueToday = !s.freq || s.freq === 'daily' || (s.freq === 'weekly' && s.day === todayDay());
+    if (dueToday && s.time === hhmm && !done[s.id] && !notified[s.id]) {
+      try { new Notification('💊 ' + s.name, {body: (s.dose ? s.dose + ' — ' : '') + 'time to take it (' + fmtTime(s.time) + ')', tag: s.id}); } catch {}
+      notified[s.id] = true; changed = true;
     }
   });
+  if (changed) set('notified_' + todayStr(), notified);
+}, 30000);
+
+/* ============ plan tab ============ */
+let editingSessionId = null;
+let planEditWeek = 'A';
+function renderPlan() {
+  const el = document.getElementById('app');
+  const rotating = !!planB();
+  if (!rotating) planEditWeek = 'A';
+  const pl = planEditWeek === 'B' ? (planB() || {}) : plan();
+  const nowKey = currentWeekKey();
+  let html = `<h1>Plan</h1><div class="subtitle">Your week, your sessions — all editable</div>`;
+  html += `<div class="section-label">Weekly schedule${rotating ? ' · this week is Week ' + nowKey : ''}</div>`;
+  if (rotating) {
+    html += `<div class="row" style="margin-bottom:10px">
+      <button class="chip-btn ${planEditWeek === 'A' ? 'go' : 'del'}" style="flex:1;padding:10px" onclick="planEditWeek='A';renderPlan()">Week A${nowKey === 'A' ? ' · now' : ''}</button>
+      <button class="chip-btn ${planEditWeek === 'B' ? 'go' : 'del'}" style="flex:1;padding:10px" onclick="planEditWeek='B';renderPlan()">Week B${nowKey === 'B' ? ' · now' : ''}</button>
+    </div>`;
+  }
+  html += `<div class="card">` +
+    DAYS.map(d => `<div class="day-grid"><span class="day-lbl">${d.slice(0,3)}</span><select onchange="setPlanDay('${d}', this.value)">
+      <option value="rest" ${pl[d] === 'rest' || !pl[d] ? 'selected' : ''}>Rest</option>
+      ${sessions().map(s => `<option value="${s.id}" ${pl[d] === s.id ? 'selected' : ''}>${esc(s.name)}</option>`).join('')}
+    </select></div>`).join('') + `</div>`;
+  if (rotating) {
+    html += `<button class="btn btn-ghost" onclick="set('week_flip', !get('week_flip'));showToast('Weeks swapped — this week is now Week ' + currentWeekKey());renderPlan()">⇄ Swap which week is current</button>
+    <button class="btn btn-ghost" onclick="if(confirm('Remove Week B and use one repeating week?')){del('planB');planEditWeek='A';renderPlan()}">Use a single week instead</button>`;
+  } else {
+    html += `<button class="btn btn-ghost" onclick="set('planB', JSON.parse(JSON.stringify(plan())));planEditWeek='B';showToast('Week B added — edit it now');renderPlan()">＋ Add a rotating Week B</button>`;
+  }
+  html += `<div class="section-label">Sessions</div>`;
+  html += sessions().map(s => `<div class="item-row"><div class="sess-glyph" style="width:38px;height:38px;font-size:17px">${glyph(s)}</div><div class="item-info"><div class="item-name">${esc(s.name)}</div><div class="item-sub">${s.type === 'cardio' ? 'Cardio' : s.exercises.length + ' exercises'}</div></div><button class="chip-btn go" onclick="openSession('${s.id}')">Edit</button><button class="chip-btn del" onclick="deleteSession('${s.id}')">✕</button></div>`).join('') || '<div class="empty">No sessions yet.</div>';
+  html += `<button class="btn btn-ghost" onclick="newSession('gym')" style="margin-top:10px">＋ New gym session</button>
+  <button class="btn btn-ghost" onclick="newSession('cardio')">＋ New cardio session</button>`;
+  el.innerHTML = html;
+}
+function setPlanDay(d, v) {
+  if (planEditWeek === 'B') { const p = planB() || {}; p[d] = v; set('planB', p); }
+  else { const p = plan(); p[d] = v; set('plan', p); }
+  showToast(d.slice(0,3) + ' updated');
+}
+function newSession(type) {
+  const s = { id: uid(), name: type === 'cardio' ? 'Cardio' : 'New session', type, sub: '', exercises: [] };
+  const all = sessions(); all.push(s); set('sessions', all);
+  openSession(s.id);
+}
+function deleteSession(id) {
+  set('sessions', sessions().filter(s => s.id !== id));
+  const p = plan(); DAYS.forEach(d => { if (p[d] === id) p[d] = 'rest'; }); set('plan', p);
+  const pb = planB(); if (pb) { DAYS.forEach(d => { if (pb[d] === id) pb[d] = 'rest'; }); set('planB', pb); }
+  renderPlan();
+}
+function openSession(id) { editingSessionId = id; view = 'editsession'; render(); }
+function renderSessionEditor() {
+  const el = document.getElementById('app');
+  const s = sessionById(editingSessionId);
+  if (!s) { nav('plan'); return; }
+  let html = `<button class="link-btn" onclick="nav('plan')">← Back to plan</button>
+  <h1 style="margin-top:4px">Edit session</h1><div class="subtitle">Changes save automatically</div>
+  <label>Session name</label><input value="${esc(s.name)}" onchange="updSession('name', this.value)">
+  <label>Short description</label><input value="${esc(s.sub || '')}" placeholder="e.g. Chest · Shoulders · Triceps" onchange="updSession('sub', this.value)">`;
+  if (s.type === 'gym') {
+    html += `<div class="section-label">Exercises</div>`;
+    html += s.exercises.map((ex, i) => `<div class="ex-card"><div class="row"><input value="${esc(ex.name)}" placeholder="Exercise name" onchange="updExercise(${i},'name',this.value)" style="flex:2"><input type="number" inputmode="numeric" value="${ex.sets}" onchange="updExercise(${i},'sets',this.value)" style="flex:0.7;text-align:center" title="sets"><input value="${esc(ex.reps)}" placeholder="reps" onchange="updExercise(${i},'reps',this.value)" style="flex:0.9;text-align:center"><button class="chip-btn del" onclick="delExercise(${i})">✕</button></div><div class="item-sub" style="margin-top:5px">name · sets · rep range</div></div>`).join('');
+    html += `<button class="btn btn-ghost" onclick="addExercise()">＋ Add exercise</button>`;
+  }
+  el.innerHTML = html;
+}
+function updSession(f, v) { const all = sessions(); const s = all.find(x => x.id === editingSessionId); s[f] = v; set('sessions', all); }
+function updExercise(i, f, v) { const all = sessions(); const s = all.find(x => x.id === editingSessionId); s.exercises[i][f] = f === 'sets' ? Math.max(1, parseInt(v) || 1) : v; set('sessions', all); }
+function addExercise() { const all = sessions(); const s = all.find(x => x.id === editingSessionId); s.exercises.push({name:'', sets:3, reps:'8–12'}); set('sessions', all); renderSessionEditor(); }
+function delExercise(i) { const all = sessions(); const s = all.find(x => x.id === editingSessionId); s.exercises.splice(i,1); set('sessions', all); renderSessionEditor(); }
+
+/* ============ history ============ */
+let historyGroup = null; // session name currently opened
+const GROUP_COLORS = ['var(--accent)','var(--violet)','var(--blue)','var(--green)','var(--red)','var(--amber)','#8FD3C7'];
+
+function donutChart(glist) {
+  const total = glist.reduce((n,g) => n + g.count, 0);
+  if (!total) return '';
+  const R = 54, C = 2 * Math.PI * R;
+  let offset = 0, segs = '';
+  glist.forEach((g, i) => {
+    const frac = g.count / total;
+    segs += `<circle cx="70" cy="70" r="${R}" fill="none" stroke="${GROUP_COLORS[i % GROUP_COLORS.length]}" stroke-width="16" stroke-dasharray="${(frac*C - 2).toFixed(1)} ${C.toFixed(1)}" stroke-dashoffset="${(-offset*C).toFixed(1)}" stroke-linecap="butt"/>`;
+    offset += frac;
+  });
+  const legend = glist.map((g, i) => `<div style="display:flex;align-items:center;gap:7px;margin-bottom:6px"><span style="width:9px;height:9px;border-radius:3px;background:${GROUP_COLORS[i % GROUP_COLORS.length]};flex-shrink:0"></span><span style="font-size:12px;flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${esc(g.name)}</span><span style="font-size:12px;color:var(--text2)">${Math.round(g.count/total*100)}%</span></div>`).join('');
+  return `<div class="card"><div class="chart-title" style="margin-bottom:10px">Training split · 3 months</div>
+  <div style="display:flex;align-items:center;gap:18px">
+    <div style="position:relative;width:140px;height:140px;flex-shrink:0">
+      <svg viewBox="0 0 140 140" style="width:100%;height:100%;transform:rotate(-90deg)">${segs}</svg>
+      <div style="position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center"><div class="ring-val" style="font-size:24px">${total}</div><div class="ring-unit">sessions</div></div>
+    </div>
+    <div style="flex:1;min-width:0">${legend}</div>
+  </div></div>`;
 }
 
-function scheduleNotifs() {
-  const day = todayDay();
-  const sched = schedule[day];
-  const now = new Date();
-  const reminders = [
-    {h:7, m:30, msg:'Morning supplements: D3+K2, Multivitamin & Creatine with breakfast'},
-    {h:13, m:0, msg:'Afternoon supplement: Omega-3 with your lunch'},
-    {h:9, m:0, msg:'Training today: ' + (sched ? sched.title + ' — ' + sched.sub : 'Rest day, enjoy recovery')},
-    {h:22, m:30, msg:'Night supplement: Magnesium Glycinate before bed'},
-  ];
-  reminders.forEach(r => {
-    const t = new Date(); t.setHours(r.h, r.m, 0, 0);
-    const delay = t - now;
-    if (delay > 0) setTimeout(() => new Notification('FitTracker', {body: r.msg}), delay);
+function monthBarChart(entries, isCardio) {
+  // last 30 days, one bar per logged session
+  const cutoff = Date.now() - 30 * 86400000;
+  const recent = entries.filter(h => new Date(h.date).getTime() >= cutoff).slice().sort((a,b) => a.date.localeCompare(b.date));
+  if (recent.length < 2) return '<div class="empty" style="padding:10px;font-size:12px">Not enough sessions this month for a chart yet.</div>';
+  const vals = recent.map(h => isCardio ? (parseInt(h.minutes)||0) : (h.totalSets||0));
+  const max = Math.max(...vals, 1);
+  const W = 300, H = 96, gap = 6;
+  const bw = Math.min(30, (W - gap * (recent.length - 1)) / recent.length);
+  const totalW = bw * recent.length + gap * (recent.length - 1);
+  const x0 = (W - totalW) / 2;
+  let bars = '';
+  recent.forEach((h, i) => {
+    const v = vals[i];
+    const bh = Math.max(3, (v / max) * (H - 30));
+    const x = x0 + i * (bw + gap);
+    const day = new Date(h.date).toLocaleDateString('en-GB', {day:'numeric', month:'short'}).replace(' ', '\u2009');
+    bars += `<rect x="${x.toFixed(1)}" y="${(H - 18 - bh).toFixed(1)}" width="${bw.toFixed(1)}" height="${bh.toFixed(1)}" rx="4" fill="${isCardio ? 'var(--blue)' : 'var(--accent)'}"/>
+    <text x="${(x + bw/2).toFixed(1)}" y="${(H - 22 - bh).toFixed(1)}" text-anchor="middle" font-size="9" fill="var(--text2)" font-weight="600">${v}</text>
+    <text x="${(x + bw/2).toFixed(1)}" y="${H - 5}" text-anchor="middle" font-size="8" fill="var(--text3)">${day}</text>`;
   });
+  return `<div class="card"><div class="chart-title">${isCardio ? 'Minutes' : 'Sets'} per session · last 30 days</div>
+  <svg viewBox="0 0 ${W} ${H}" style="width:100%;display:block">${bars}</svg></div>`;
 }
 
 function renderHistory() {
-  const el = document.getElementById('sec-history');
-  const history = get('workout_history') || [];
-  const now = new Date();
-  const thisWeek = history.filter(h => (now - new Date(h.date)) < 7 * 86400000);
-  const streak = calcStreak(history);
-  el.innerHTML = `<h1>History</h1><div class="subtitle">Your progress over time</div>
-  <div class="stat-grid">
-    <div class="stat-box"><div class="stat-num">${history.length}</div><div class="stat-lbl">Total sessions</div></div>
-    <div class="stat-box"><div class="stat-num">${thisWeek.length}</div><div class="stat-lbl">This week</div></div>
-    <div class="stat-box"><div class="stat-num">${streak}</div><div class="stat-lbl">Day streak</div></div>
-  </div>
-  <div class="section-label">Recent workouts</div>
-  ${history.length === 0 ? '<div class="empty">No workouts logged yet.<br>Complete your first session to see history here.</div>' : history.slice(0,30).map(h => {
-    const sets = Object.values(h.data || {}).filter(s => s.kg || s.reps);
-    const setBadges = [...new Set(sets.map(s => s.exName))].slice(0,4).map(n => `<span class="history-set">${n}</span>`).join('');
-    return `<div class="history-card"><div class="history-date">${h.date}</div><div class="history-title">${h.day} — ${h.title}</div><div class="history-sets">${setBadges}</div></div>`;
-  }).join('')}`;
-}
+  const el = document.getElementById('app');
+  const hist = (get('history') || []).slice().sort((a,b) => b.date.localeCompare(a.date));
+  const month = todayStr().slice(0,7);
+  const thisMonth = hist.filter(h => h.date.startsWith(month) && h.type !== 'rest').length;
 
-function pruneHistory(history) {
-  // Keep 3 months (92 days) of logs
-  const cutoff = Date.now() - 92 * 86400000;
-  return history.filter(h => new Date(h.date).getTime() >= cutoff);
-}
-
-function doSwap() {
-  const day = todayDay();
-  const sched = schedule[day];
-  set('swap_' + todayStr(), true);
-  let history = get('workout_history') || [];
-  const idx = history.findIndex(h => h.date === todayStr());
-  const entry = {date: todayStr(), day, title: 'Cycling (swapped from ' + sched.title + ')', swap: true, data: {}, totalSets: 0};
-  if (idx >= 0) history[idx] = entry; else history.unshift(entry);
-  set('workout_history', pruneHistory(history));
-  showToast('Swapped to cycling 🚴');
-  renderToday();
-}
-
-function undoSwap() {
-  set('swap_' + todayStr(), false);
-  let history = get('workout_history') || [];
-  history = history.filter(h => !(h.date === todayStr() && h.swap));
-  set('workout_history', pruneHistory(history));
-  showToast('Back to the gym 💪');
-  renderToday();
-}
-
-function doGymSwap(gymDay) {
-  set('gymswap_' + todayStr(), gymDay);
-  let history = get('workout_history') || [];
-  history = history.filter(h => h.date !== todayStr());
-  history.unshift({date: todayStr(), day: gymDay, title: schedule[gymDay].title + ' (swapped from cycling)', gymSwap: true, data: {}, totalSets: 0});
-  set('workout_history', pruneHistory(history));
-  showToast('Gym day 💪');
-  renderToday();
-}
-
-function undoGymSwap() {
-  set('gymswap_' + todayStr(), false);
-  let history = get('workout_history') || [];
-  history = history.filter(h => !(h.date === todayStr() && h.gymSwap));
-  set('workout_history', pruneHistory(history));
-  showToast('Back to cycling 🚴');
-  renderToday();
-}
-
-function cyclingSwapStreak() {
-  // Consecutive most-recent *training-day* choices that were swaps
-  const history = get('workout_history') || [];
-  const trainEntries = history
-    .filter(h => { const s = schedule[h.day]; return s && s.type === 'train'; })
-    .sort((a, b) => b.date.localeCompare(a.date));
-  let streak = 0;
-  for (const h of trainEntries) {
-    if (h.swap) streak++;
-    else break;
+  // Drill-in view for one group
+  if (historyGroup) {
+    const entries = hist.filter(h => h.name === historyGroup);
+    const isCardio = entries[0] && entries[0].type === 'cardio';
+    const totalSets = entries.reduce((n,h) => n + (h.totalSets||0), 0);
+    const totalMin = entries.reduce((n,h) => n + (parseInt(h.minutes)||0), 0);
+    el.innerHTML = `<button class="link-btn" onclick="historyGroup=null;renderHistory()">← All training</button>
+    <h1 style="margin-top:4px">${esc(historyGroup)}</h1><div class="subtitle">${entries.length} session${entries.length === 1 ? '' : 's'} in the last 3 months</div>
+    <div class="ring-row" style="grid-template-columns:repeat(2,1fr)">
+      <div class="ring-box" style="padding:16px"><div class="ring-val" style="font-size:26px">${entries.length}</div><div class="ring-lbl">sessions</div></div>
+      <div class="ring-box" style="padding:16px"><div class="ring-val" style="font-size:26px">${isCardio ? totalMin : totalSets}</div><div class="ring-lbl">${isCardio ? 'total minutes' : 'total sets'}</div></div>
+    </div>
+    ${monthBarChart(entries, isCardio)}
+    <div class="section-label">All sessions</div>
+    ${entries.map(h => {
+      const swapped = h.planned && h.planned !== 'rest' && h.sessionId !== h.planned;
+      const plannedS = swapped ? sessionById(h.planned) : null;
+      const dateNice = new Date(h.date).toLocaleDateString('en-GB', {weekday:'short', day:'numeric', month:'short'});
+      return `<div class="item-row"><div class="item-info"><div class="item-name">${dateNice}${swapped && plannedS ? ' · swapped from ' + esc(plannedS.name) : ''}</div><div class="item-sub">${h.totalSets ? h.totalSets + ' sets logged' : ''}${h.minutes ? h.minutes + ' min' : ''}${h.note ? ' · ' + esc(h.note) : ''}${!h.totalSets && !h.minutes ? 'No details logged' : ''}</div></div></div>`;
+    }).join('') || '<div class="empty">No sessions in this group yet.</div>'}`;
+    return;
   }
-  return streak;
+
+  // Overview: stats + one card per training group
+  const groups = {};
+  hist.forEach(h => {
+    if (!groups[h.name]) groups[h.name] = {name: h.name, type: h.type, count: 0, last: h.date, sets: 0, min: 0};
+    groups[h.name].count++;
+    groups[h.name].sets += h.totalSets || 0;
+    groups[h.name].min += parseInt(h.minutes) || 0;
+  });
+  const glist = Object.values(groups).sort((a,b) => b.count - a.count);
+  const daysAgo = ds => { const n = Math.round((Date.now() - new Date(ds).getTime()) / 86400000); return n === 0 ? 'today' : n === 1 ? 'yesterday' : n + ' days ago'; };
+
+  let html = `<h1>History</h1><div class="subtitle">Last 3 months, grouped by training</div>
+  <div class="ring-row" style="grid-template-columns:repeat(2,1fr)">
+    <div class="ring-box" style="padding:16px"><div class="ring-val" style="font-size:26px">${thisMonth}</div><div class="ring-lbl">sessions this month</div></div>
+    <div class="ring-box" style="padding:16px"><div class="ring-val" style="font-size:26px">${hist.filter(h => h.type !== 'rest').length}</div><div class="ring-lbl">logged (3 mo)</div></div>
+  </div>`;
+  html += donutChart(glist.filter(g => g.type !== 'rest'));
+  html += `<div class="section-label">By training</div>`;
+  html += glist.length ? glist.map(g => `<button class="sess-card" onclick="historyGroup='${esc(g.name).replace(/'/g, "\\'")}';renderHistory()">
+    <div class="sess-glyph">${g.type === 'rest' ? '🌙' : g.type === 'cardio' ? '🏃' : '🏋️'}</div>
+    <div style="flex:1;min-width:0"><div class="sess-name">${esc(g.name)}</div><div class="sess-sub">${g.count} session${g.count === 1 ? '' : 's'} · last ${daysAgo(g.last)}${g.type === 'gym' && g.sets ? ' · ' + g.sets + ' sets' : ''}${g.type === 'cardio' && g.min ? ' · ' + g.min + ' min' : ''}</div></div>
+    <div style="color:var(--text3);font-size:18px">›</div>
+  </button>`).join('') : '<div class="empty">Nothing logged yet — your sessions will appear here.</div>';
+  el.innerHTML = html;
 }
 
-function calcStreak(history) {
-  if (!history.length) return 0;
-  const dates = [...new Set(history.map(h => h.date))].sort().reverse();
-  let streak = 0;
-  let prev = new Date(todayStr());
-  for (const d of dates) {
-    const cur = new Date(d);
-    const diff = Math.round((prev - cur) / 86400000);
-    if (diff <= 1) { streak++; prev = cur; }
-    else break;
-  }
-  return streak;
-}
-
-/* ---------- Health tab (Garmin) ---------- */
+/* ============ health (Garmin) ============ */
 let healthData = null;
-
-function apiUrl() { return get('health_api_url') || 'http://localhost:5000'; }
-function apiHeaders() { return {'X-API-Key': get('health_api_key') || ''}; }
-
-function saveApiSettings() {
-  const v = document.getElementById('api-url-input').value.trim().replace(/\/$/, '');
-  const k = document.getElementById('api-key-input').value.trim();
-  if (v) set('health_api_url', v);
-  if (k) set('health_api_key', k);
-  showToast('Saved ✓');
+const apiUrl = () => get('health_api_url') || '';
+const apiHeaders = () => ({'X-API-Key': get('health_api_key') || ''});
+function renderHealth() {
+  const el = document.getElementById('app');
+  el.innerHTML = `<h1>Health</h1><div class="subtitle">Body, checkups & watch data</div>
+  ${renderBodySection()}
+  <div class="section-label">Watch connection</div>
+  <div class="row"><input id="api-url" type="url" placeholder="Sync server URL" value="${esc(apiUrl())}"></div>
+  <div class="row" style="margin-top:8px"><input id="api-key" type="password" placeholder="API key" value="${esc(get('health_api_key') || '')}"><button class="chip-btn go" style="padding:11px 18px" onclick="saveApi()">Save</button></div>
+  <button class="btn btn-ghost" style="margin-top:10px" id="sync-btn" onclick="syncNow()">↻ Sync now</button>
+  <div id="health-content" style="margin-top:14px"></div>`;
   loadHealth();
 }
 
+/* ---- body: weight log + recurring checkups ---- */
+function renderBodySection() {
+  const weights = (get('weights') || []).slice().sort((a,b) => a.date.localeCompare(b.date));
+  const last = weights[weights.length - 1];
+  const daysSince = last ? Math.round((Date.now() - new Date(last.date).getTime()) / 86400000) : null;
+  const weekDue = daysSince == null || daysSince >= 7;
+  let chart = '';
+  if (weights.length >= 2) {
+    const vals = weights.slice(-12).map(w => w.kg);
+    chart = `<div style="margin-top:8px">${sparkline(vals, 'var(--accent)', ' kg')}</div>`;
+  }
+  const checkups = get('checkups') || [];
+  const cuRows = checkups.map((c, i) => {
+    const dueMs = c.last ? new Date(c.last).getTime() + c.weeks * 7 * 86400000 : Date.now();
+    const dueIn = Math.ceil((dueMs - Date.now()) / 86400000);
+    const overdue = dueIn <= 0;
+    return `<div class="item-row"><div class="sess-glyph" style="width:38px;height:38px;font-size:16px">🩺</div>
+      <div class="item-info"><div class="item-name">${esc(c.name)}</div><div class="item-sub">every ${c.weeks} weeks · ${c.last ? (overdue ? '<span style="color:var(--red);font-weight:700">due now</span>' : 'due in ' + dueIn + ' days') : 'not logged yet'}</div></div>
+      <button class="chip-btn ${overdue || !c.last ? 'go' : 'del'}" onclick="doneCheckup(${i})">Done today</button>
+      <button class="chip-btn del" onclick="delCheckup(${i})">✕</button></div>`;
+  }).join('');
+  return `<div class="section-label">Body</div>
+  <div class="card">
+    <div class="macro-head"><b>⚖️ Weight</b><span>${last ? last.kg + ' kg · ' + (daysSince === 0 ? 'today' : daysSince + 'd ago') : 'not logged yet'}${weekDue ? ' · <span style="color:var(--amber);font-weight:700">weekly check due</span>' : ''}</span></div>
+    ${chart}
+    <div class="row" style="margin-top:10px"><input id="weight-kg" type="number" inputmode="decimal" placeholder="Today's weight (kg)"><button class="chip-btn go" style="padding:11px 16px" onclick="logWeight()">Log</button></div>
+  </div>
+  ${cuRows}
+  <div class="row" style="margin-bottom:6px"><input id="cu-name" placeholder="Checkup — e.g. Bloodwork" style="flex:1.6"><input id="cu-weeks" type="number" inputmode="numeric" placeholder="wks" style="flex:0.6"></div>
+  <button class="btn btn-ghost" onclick="addCheckup()">＋ Add recurring checkup</button>`;
+}
+function logWeight() {
+  const kg = parseFloat(document.getElementById('weight-kg').value);
+  if (!kg || kg <= 0) { showToast('Enter your weight'); return; }
+  const w = (get('weights') || []).filter(x => x.date !== todayStr());
+  w.push({date: todayStr(), kg});
+  set('weights', w);
+  showToast('Weight logged ✓');
+  renderHealth();
+}
+function addCheckup() {
+  const name = document.getElementById('cu-name').value.trim();
+  const weeks = parseInt(document.getElementById('cu-weeks').value);
+  if (!name || !weeks) { showToast('Name + interval needed'); return; }
+  const c = get('checkups') || [];
+  c.push({name, weeks, last: null});
+  set('checkups', c);
+  renderHealth();
+}
+function doneCheckup(i) { const c = get('checkups') || []; c[i].last = todayStr(); set('checkups', c); showToast(c[i].name + ' logged ✓'); renderHealth(); }
+function delCheckup(i) { const c = get('checkups') || []; c.splice(i, 1); set('checkups', c); renderHealth(); }
+function saveApi() {
+  set('health_api_url', document.getElementById('api-url').value.trim().replace(/\/$/, ''));
+  set('health_api_key', document.getElementById('api-key').value.trim());
+  showToast('Saved'); loadHealth();
+}
 async function syncNow() {
-  const btn = document.getElementById('sync-now-btn');
-  btn.textContent = '⏳ Syncing… (can take ~20s)';
-  btn.disabled = true;
-  try {
-    const r = await fetch(apiUrl() + '/api/sync', {method: 'POST', headers: apiHeaders()});
-    if (!r.ok) throw new Error('HTTP ' + r.status);
-    showToast('Synced ✓');
-    await loadHealth();
-  } catch (e) {
-    showToast('Sync failed');
-  }
-  btn.textContent = '🔄 Sync now';
-  btn.disabled = false;
+  const b = document.getElementById('sync-btn');
+  b.textContent = '⏳ Syncing… ~20s'; b.disabled = true;
+  try { const r = await fetch(apiUrl() + '/api/sync', {method:'POST', headers: apiHeaders()}); if (!r.ok) throw 0; showToast('Synced'); await loadHealth(); }
+  catch { showToast('Sync failed'); }
+  b.textContent = '↻ Sync now'; b.disabled = false;
 }
-
-function fmtDur(sec) {
-  if (sec == null) return '—';
-  const h = Math.floor(sec / 3600), m = Math.round((sec % 3600) / 60);
-  return h + 'h ' + (m < 10 ? '0' : '') + m + 'm';
-}
-
-function sparkline(values, color, unit) {
-  const pts = values.filter(v => v != null);
-  if (pts.length < 2) return '<div class="empty" style="padding:12px;font-size:12px">Not enough data</div>';
-  const min = Math.min(...pts), max = Math.max(...pts);
-  const range = (max - min) || 1;
-  const W = 300, H = 60, n = values.length;
-  let path = '', dots = '';
-  values.forEach((v, i) => {
-    if (v == null) return;
-    const x = (i / (n - 1)) * W;
-    const y = H - 6 - ((v - min) / range) * (H - 12);
-    path += (path ? ' L' : 'M') + x.toFixed(1) + ' ' + y.toFixed(1);
-  });
-  const last = values[values.length - 1];
-  if (last != null) {
-    const y = H - 6 - ((last - min) / range) * (H - 12);
-    dots = `<circle cx="${W}" cy="${y.toFixed(1)}" r="3" fill="${color}"/>`;
-  }
-  return `<svg class="chart-svg" viewBox="0 0 ${W} ${H}" preserveAspectRatio="none">
-    <path d="${path}" fill="none" stroke="${color}" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>${dots}
-  </svg>
-  <div style="display:flex;justify-content:space-between;font-size:10px;color:var(--text3);padding:2px 0 6px">
-    <span>min ${min}${unit || ''}</span><span>latest ${last != null ? last + (unit || '') : '—'}</span><span>max ${max}${unit || ''}</span>
-  </div>`;
-}
-
 async function loadHealth() {
   const el = document.getElementById('health-content');
   if (!el) return;
+  if (!apiUrl()) { el.innerHTML = '<div class="empty">Connect your watch: run the sync server, then enter its URL and API key above.</div>'; return; }
   el.innerHTML = '<div class="empty">Loading…</div>';
   try {
     const r = await fetch(apiUrl() + '/api/health-data', {headers: apiHeaders()});
     if (!r.ok) throw new Error('HTTP ' + r.status);
-    healthData = await r.json();
-    set('health_cache', healthData);
-    renderHealthContent();
+    healthData = await r.json(); set('health_cache', healthData); renderHealthContent(false);
   } catch (e) {
     healthData = get('health_cache');
-    if (healthData) { renderHealthContent(true); }
-    else el.innerHTML = `<div class="empty">Couldn't reach the sync server.<br>Make sure it's running, then check the URL above.<br><span style="font-size:12px;color:var(--text3)">${e.message}</span></div>`;
+    if (healthData) renderHealthContent(true);
+    else el.innerHTML = '<div class="empty">Couldn\'t reach the sync server. Check the URL, key, and that it\'s running.</div>';
   }
 }
-
 function ring(pct, color, valText, unitText, label, sub) {
-  const R = 34, C = 2 * Math.PI * R;
+  const R = 33, C = 2 * Math.PI * R;
   const p = Math.max(0, Math.min(1, pct == null ? 0 : pct));
-  const dash = (p * C).toFixed(1);
-  return `<div class="ring-box">
-    <div class="ring-wrap">
-      <svg viewBox="0 0 82 82">
-        <circle cx="41" cy="41" r="${R}" fill="none" stroke="var(--bg3)" stroke-width="7"/>
-        <circle cx="41" cy="41" r="${R}" fill="none" stroke="${color}" stroke-width="7"
-          stroke-linecap="round" stroke-dasharray="${dash} ${C.toFixed(1)}"/>
-      </svg>
-      <div class="ring-center"><div class="ring-val">${valText}</div><div class="ring-unit">${unitText}</div></div>
-    </div>
-    <div class="ring-lbl">${label}</div>
-    <div class="ring-sub">${sub}</div>
-  </div>`;
+  return `<div class="ring-box"><div class="ring-wrap"><svg viewBox="0 0 80 80">
+    <circle cx="40" cy="40" r="${R}" fill="none" stroke="var(--bg3)" stroke-width="7"/>
+    <circle cx="40" cy="40" r="${R}" fill="none" stroke="${color}" stroke-width="7" stroke-linecap="round" stroke-dasharray="${(p*C).toFixed(1)} ${C.toFixed(1)}"/>
+  </svg><div class="ring-center"><div class="ring-val">${valText}</div><div class="ring-unit">${unitText}</div></div></div>
+  <div class="ring-lbl">${label}</div><div class="ring-sub">${sub}</div></div>`;
 }
-
+function sparkline(values, color, unit) {
+  const pts = values.filter(v => v != null);
+  if (pts.length < 2) return '<div class="empty" style="padding:10px;font-size:12px">Not enough data</div>';
+  const min = Math.min(...pts), max = Math.max(...pts), range = (max - min) || 1;
+  const W = 300, H = 58, n = values.length;
+  let path = '';
+  values.forEach((v, i) => { if (v == null) return; const x = (i/(n-1))*W, y = H - 6 - ((v-min)/range)*(H-12); path += (path ? ' L' : 'M') + x.toFixed(1) + ' ' + y.toFixed(1); });
+  const last = values[values.length-1];
+  const dot = last != null ? `<circle cx="${W}" cy="${(H-6-((last-min)/range)*(H-12)).toFixed(1)}" r="3" fill="${color}"/>` : '';
+  return `<svg class="chart-svg" viewBox="0 0 ${W} ${H}" preserveAspectRatio="none"><path d="${path}" fill="none" stroke="${color}" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>${dot}</svg>
+  <div class="chart-foot"><span>min ${min}${unit||''}</span><span>latest ${last ?? '—'}${unit||''}</span><span>max ${max}${unit||''}</span></div>`;
+}
+function fmtDur(sec) { if (sec == null) return '—'; const h = Math.floor(sec/3600), m = Math.round((sec%3600)/60); return h + 'h ' + (m<10?'0':'') + m + 'm'; }
 function renderHealthContent(fromCache) {
   const el = document.getElementById('health-content');
-  const days = (healthData.days || []).slice().reverse(); // oldest -> newest for charts
-  const latest = healthData.days && healthData.days[0] ? healthData.days[0] : {};
+  const days = (healthData.days || []).slice().reverse();
+  const latest = (healthData.days || [])[0] || {};
   const wos = healthData.workouts || [];
-  const woEmoji = t => t && t.includes('cycl') ? '🚴' : t && t.includes('run') ? '🏃' : t && (t.includes('strength') || t.includes('training')) ? '💪' : '⌚';
-
-  // Ring values
-  const sleepScore = latest.sleepScore;
-  const bb = latest.bodyBatteryHigh;
-  const stress = latest.stressAvg;
-  const recoveryColor = bb == null ? '#555' : bb >= 67 ? '#22c55e' : bb >= 34 ? '#eab308' : '#ef4444';
-  const stressColor = stress == null ? '#555' : stress <= 25 ? '#22c55e' : stress <= 50 ? '#eab308' : '#ef4444';
-  const steps = latest.steps, stepGoal = 10000;
+  const bb = latest.bodyBatteryHigh, stress = latest.stressAvg, rhr = latest.restingHR, steps = latest.steps;
+  const bbColor = bb == null ? 'var(--text3)' : bb >= 67 ? 'var(--accent)' : bb >= 34 ? 'var(--amber)' : 'var(--red)';
+  const stColor = stress == null ? 'var(--text3)' : stress <= 25 ? 'var(--accent)' : stress <= 50 ? 'var(--amber)' : 'var(--red)';
   const rhrVals = days.map(d => d.restingHR).filter(v => v != null);
-  const rhrMin = rhrVals.length ? Math.min(...rhrVals) : null;
-  const rhrMax = rhrVals.length ? Math.max(...rhrVals) : null;
-  const rhr = latest.restingHR;
-  // RHR ring: position within your own recent range (fuller = closer to your best/lowest)
-  const rhrPct = (rhr != null && rhrMin != null && rhrMax > rhrMin) ? 1 - (rhr - rhrMin) / (rhrMax - rhrMin) : 0.5;
-
+  const rhrMin = rhrVals.length ? Math.min(...rhrVals) : null, rhrMax = rhrVals.length ? Math.max(...rhrVals) : null;
+  const rhrPct = (rhr != null && rhrMin != null && rhrMax > rhrMin) ? 1 - (rhr - rhrMin)/(rhrMax - rhrMin) : 0.5;
+  const woGlyph = t => t && t.includes('cycl') ? '🚴' : t && t.includes('run') ? '🏃' : t && (t.includes('strength')||t.includes('training')) ? '🏋️' : '⌚';
   el.innerHTML = `
-  ${fromCache ? '<div class="sync-note">⚠️ Offline — showing last synced data</div>' : `<div class="sync-note">Last sync: ${healthData.syncedAt || '—'}</div>`}
+  <div class="ring-sub" style="text-align:center;margin-bottom:10px">${fromCache ? '⚠︎ Offline — last synced data' : 'Last sync ' + (healthData.syncedAt || '—')}</div>
   <div class="ring-row">
-    ${ring(sleepScore != null ? sleepScore / 100 : null, '#a78bfa', sleepScore ?? '—', 'score', 'Sleep', fmtDur(latest.sleepSeconds))}
-    ${ring(bb != null ? bb / 100 : null, recoveryColor, bb ?? '—', '/ 100', 'Body Battery', 'low ' + (latest.bodyBatteryLow ?? '—'))}
-    ${ring(stress != null ? stress / 100 : null, stressColor, stress ?? '—', '/ 100', 'Stress', stress == null ? '' : stress <= 25 ? 'resting' : stress <= 50 ? 'moderate' : 'high')}
+    ${ring(latest.sleepScore != null ? latest.sleepScore/100 : null, 'var(--violet)', latest.sleepScore ?? '—', 'score', 'Sleep', fmtDur(latest.sleepSeconds))}
+    ${ring(bb != null ? bb/100 : null, bbColor, bb ?? '—', '/100', 'Body Battery', 'low ' + (latest.bodyBatteryLow ?? '—'))}
+    ${ring(stress != null ? stress/100 : null, stColor, stress ?? '—', '/100', 'Stress', stress == null ? '' : stress <= 25 ? 'resting' : stress <= 50 ? 'moderate' : 'high')}
   </div>
   <div class="ring-row">
-    ${ring(rhr != null ? rhrPct : null, '#ef4444', rhr ?? '—', 'bpm', 'Resting HR', rhrMin != null ? '14d best ' + rhrMin : '')}
-    ${ring(steps != null ? steps / stepGoal : null, '#3b82f6', steps != null ? (steps >= 1000 ? (steps/1000).toFixed(1) + 'k' : steps) : '—', 'steps', 'Steps', 'goal 10k')}
-    ${ring(latest.activeMinutes != null ? latest.activeMinutes / 60 : null, '#f97316', latest.activeMinutes ?? '—', 'min', 'Active', (latest.activeCalories ?? '—') + ' kcal')}
+    ${ring(rhr != null ? rhrPct : null, 'var(--red)', rhr ?? '—', 'bpm', 'Resting HR', rhrMin != null ? '14d best ' + rhrMin : '')}
+    ${ring(steps != null ? steps/10000 : null, 'var(--blue)', steps != null ? (steps >= 1000 ? (steps/1000).toFixed(1)+'k' : steps) : '—', 'steps', 'Steps', 'goal 10k')}
+    ${ring(latest.activeMinutes != null ? latest.activeMinutes/60 : null, 'var(--amber)', latest.activeMinutes ?? '—', 'min', 'Active', (latest.activeCalories ?? '—') + ' kcal')}
   </div>
-  <div class="section-label">Trends (${days.length} days)</div>
-  <div class="chart-card"><div class="chart-title">😴 Sleep score</div>${sparkline(days.map(d => d.sleepScore), '#a78bfa')}</div>
-  <div class="chart-card"><div class="chart-title">❤️ Resting heart rate</div>${sparkline(days.map(d => d.restingHR), '#ef4444', ' bpm')}</div>
-  <div class="chart-card"><div class="chart-title">😮‍💨 Stress</div>${sparkline(days.map(d => d.stressAvg), '#d97706')}</div>
-  <div class="chart-card"><div class="chart-title">👟 Steps</div>${sparkline(days.map(d => d.steps), '#22c55e')}</div>
-  <div class="section-label">Recent workouts (from watch)</div>
-  ${wos.length === 0 ? '<div class="empty">No workouts synced yet.</div>' : wos.slice(0, 10).map(w => `
-    <div class="wo-row">
-      <div class="wo-icon">${woEmoji(w.type)}</div>
-      <div class="wo-info">
-        <div class="wo-name">${w.name || w.type || 'Activity'}</div>
-        <div class="wo-meta">${(w.start || '').slice(0, 10)} · ${fmtDur(w.durationSeconds)}${w.distanceMeters ? ' · ' + (w.distanceMeters / 1000).toFixed(1) + ' km' : ''}${w.avgHR ? ' · ' + Math.round(w.avgHR) + ' bpm avg' : ''}${w.calories ? ' · ' + Math.round(w.calories) + ' kcal' : ''}</div>
-      </div>
-    </div>`).join('')}`;
+  <div class="section-label">Trends · ${days.length} days</div>
+  <div class="chart-card"><div class="chart-title">Sleep score</div>${sparkline(days.map(d => d.sleepScore), 'var(--violet)')}</div>
+  <div class="chart-card"><div class="chart-title">Resting heart rate</div>${sparkline(days.map(d => d.restingHR), 'var(--red)', ' bpm')}</div>
+  <div class="chart-card"><div class="chart-title">Stress</div>${sparkline(days.map(d => d.stressAvg), 'var(--amber)')}</div>
+  <div class="chart-card"><div class="chart-title">Steps</div>${sparkline(days.map(d => d.steps), 'var(--accent)')}</div>
+  <div class="section-label">From your watch</div>
+  ${wos.length ? wos.slice(0,10).map(w => `<div class="item-row"><div class="sess-glyph" style="width:38px;height:38px;font-size:17px">${woGlyph(w.type)}</div><div class="item-info"><div class="item-name">${esc(w.name || w.type || 'Activity')}</div><div class="item-sub">${(w.start||'').slice(0,10)} · ${fmtDur(w.durationSeconds)}${w.distanceMeters ? ' · ' + (w.distanceMeters/1000).toFixed(1) + ' km' : ''}${w.avgHR ? ' · ' + Math.round(w.avgHR) + ' bpm' : ''}</div></div></div>`).join('') : '<div class="empty">No activities synced yet.</div>'}`;
 }
 
-function renderHealth() {
-  const el = document.getElementById('sec-health');
-  el.innerHTML = `<h1>Health</h1><div class="subtitle">Synced from your Garmin watch</div>
-  <div class="health-settings">
-    <input id="api-url-input" type="url" placeholder="Server URL" value="${apiUrl()}">
-  </div>
-  <div class="health-settings">
-    <input id="api-key-input" type="password" placeholder="API key" value="${get('health_api_key') || ''}">
-    <button onclick="saveApiSettings()">Save</button>
-  </div>
-  <button class="notif-btn" onclick="syncNow()" id="sync-now-btn">🔄 Sync now</button>
-  <div id="health-content"></div>`;
-  loadHealth();
-}
-
-/* ---------- Diet tab ---------- */
-// Local fallback DB — per 100g (kcal, protein, carbs, fat). Used when offline / no web match.
+/* ============ diet ============ */
 const foodDB = [
-  {n:'Chicken breast (cooked)', kcal:165, p:31, c:0, f:3.6}, {n:'Chicken thigh (cooked)', kcal:209, p:26, c:0, f:11},
-  {n:'Beef mince 90/10 (cooked)', kcal:217, p:26, c:0, f:12}, {n:'Salmon (cooked)', kcal:208, p:20, c:0, f:13},
-  {n:'Tuna canned in water', kcal:116, p:26, c:0, f:1}, {n:'Egg (whole)', kcal:155, p:13, c:1.1, f:11},
-  {n:'Egg white', kcal:52, p:11, c:0.7, f:0.2}, {n:'White rice (cooked)', kcal:130, p:2.7, c:28, f:0.3},
-  {n:'Basmati rice (cooked)', kcal:121, p:3.5, c:25, f:0.4}, {n:'Brown rice (cooked)', kcal:112, p:2.6, c:24, f:0.9},
-  {n:'Oats (dry)', kcal:389, p:17, c:66, f:7}, {n:'Whole wheat bread', kcal:247, p:13, c:41, f:3.4},
-  {n:'Arabic bread / khubz', kcal:275, p:9, c:55, f:1.2}, {n:'Pasta (cooked)', kcal:158, p:5.8, c:31, f:0.9},
-  {n:'Potato (boiled)', kcal:87, p:1.9, c:20, f:0.1}, {n:'Sweet potato (baked)', kcal:90, p:2, c:21, f:0.2},
-  {n:'Greek yogurt (plain, 2%)', kcal:73, p:10, c:3.9, f:1.9}, {n:'Labneh', kcal:174, p:8, c:5, f:13},
-  {n:'Skyr', kcal:63, p:11, c:4, f:0.2}, {n:'Milk (low fat)', kcal:47, p:3.4, c:5, f:1.5},
-  {n:'Whey protein powder', kcal:380, p:78, c:6, f:5}, {n:'Hummus', kcal:166, p:8, c:14, f:10},
-  {n:'Falafel', kcal:333, p:13, c:32, f:18}, {n:'Chickpeas (cooked)', kcal:164, p:8.9, c:27, f:2.6},
-  {n:'Lentils (cooked)', kcal:116, p:9, c:20, f:0.4}, {n:'Avocado', kcal:160, p:2, c:9, f:15},
-  {n:'Olive oil', kcal:884, p:0, c:0, f:100}, {n:'Almonds', kcal:579, p:21, c:22, f:50},
-  {n:'Peanut butter', kcal:588, p:25, c:20, f:50}, {n:'Banana', kcal:89, p:1.1, c:23, f:0.3},
-  {n:'Apple', kcal:52, p:0.3, c:14, f:0.2}, {n:'Dates', kcal:277, p:1.8, c:75, f:0.2},
-  {n:'Cucumber', kcal:15, p:0.7, c:3.6, f:0.1}, {n:'Tomato', kcal:18, p:0.9, c:3.9, f:0.2},
-  {n:'Mixed salad greens', kcal:17, p:1.5, c:3, f:0.2}, {n:'Broccoli (cooked)', kcal:35, p:2.4, c:7, f:0.4},
+  {n:'Chicken breast (cooked)',kcal:165,p:31,c:0,f:3.6},{n:'Chicken thigh (cooked)',kcal:209,p:26,c:0,f:11},
+  {n:'Turkey breast (cooked)',kcal:135,p:29,c:0,f:1},{n:'Cottage cheese (low fat)',kcal:72,p:11,c:3.4,f:1},
+  {n:'Beef mince 90/10 (cooked)',kcal:217,p:26,c:0,f:12},{n:'Salmon (cooked)',kcal:208,p:20,c:0,f:13},
+  {n:'Tuna canned in water',kcal:116,p:26,c:0,f:1},{n:'Egg (whole)',kcal:155,p:13,c:1.1,f:11},
+  {n:'Egg white',kcal:52,p:11,c:0.7,f:0.2},{n:'White rice (cooked)',kcal:130,p:2.7,c:28,f:0.3},
+  {n:'Brown rice (cooked)',kcal:112,p:2.6,c:24,f:0.9},{n:'Oats (dry)',kcal:389,p:17,c:66,f:7},
+  {n:'Whole wheat bread',kcal:247,p:13,c:41,f:3.4},{n:'Pita / flatbread',kcal:275,p:9,c:55,f:1.2},
+  {n:'Pasta (cooked)',kcal:158,p:5.8,c:31,f:0.9},{n:'Potato (boiled)',kcal:87,p:1.9,c:20,f:0.1},
+  {n:'Sweet potato (baked)',kcal:90,p:2,c:21,f:0.2},{n:'Greek yogurt (2%)',kcal:73,p:10,c:3.9,f:1.9},
+  {n:'Labneh',kcal:174,p:8,c:5,f:13},{n:'Skyr',kcal:63,p:11,c:4,f:0.2},
+  {n:'Milk (low fat)',kcal:47,p:3.4,c:5,f:1.5},{n:'Whey protein powder',kcal:380,p:78,c:6,f:5},
+  {n:'Hummus',kcal:166,p:8,c:14,f:10},{n:'Falafel',kcal:333,p:13,c:32,f:18},
+  {n:'Chickpeas (cooked)',kcal:164,p:8.9,c:27,f:2.6},{n:'Lentils (cooked)',kcal:116,p:9,c:20,f:0.4},
+  {n:'Avocado',kcal:160,p:2,c:9,f:15},{n:'Olive oil',kcal:884,p:0,c:0,f:100},
+  {n:'Almonds',kcal:579,p:21,c:22,f:50},{n:'Peanut butter',kcal:588,p:25,c:20,f:50},
+  {n:'Banana',kcal:89,p:1.1,c:23,f:0.3},{n:'Apple',kcal:52,p:0.3,c:14,f:0.2},
+  {n:'Dates',kcal:277,p:1.8,c:75,f:0.2},{n:'Cucumber',kcal:15,p:0.7,c:3.6,f:0.1},
+  {n:'Tomato',kcal:18,p:0.9,c:3.9,f:0.2},{n:'Mixed greens',kcal:17,p:1.5,c:3,f:0.2},
+  {n:'Broccoli (cooked)',kcal:35,p:2.4,c:7,f:0.4},{n:'Honey',kcal:304,p:0.3,c:82,f:0},
 ];
-
-let mealBuilder = null; // {name, items:[{n, grams, kcal, p, c, f (per 100g)}]}
-
-function macroTotals(items) {
-  return items.reduce((t, it) => {
-    const m = it.grams / 100;
-    t.kcal += it.kcal * m; t.p += it.p * m; t.c += it.c * m; t.f += it.f * m;
-    return t;
-  }, {kcal:0, p:0, c:0, f:0});
-}
-
-function fmtMacros(t) {
-  return `${Math.round(t.kcal)} kcal · P ${Math.round(t.p)}g · C ${Math.round(t.c)}g · F ${Math.round(t.f)}g`;
-}
-
+let mealBuilder = null;
+const macroTotals = items => items.reduce((t,it) => { const m = it.grams/100; t.kcal += it.kcal*m; t.p += it.p*m; t.c += it.c*m; t.f += it.f*m; return t; }, {kcal:0,p:0,c:0,f:0});
+const fmtMacros = t => `${Math.round(t.kcal)} kcal · P ${Math.round(t.p)} · C ${Math.round(t.c)} · F ${Math.round(t.f)}`;
 async function searchFood() {
   const q = document.getElementById('food-q').value.trim();
   const out = document.getElementById('food-results');
   if (!q) return;
-  // Local matches instantly
   const ql = q.toLowerCase();
-  const local = foodDB.filter(f => f.n.toLowerCase().includes(ql)).slice(0, 5);
+  const local = foodDB.filter(f => f.n.toLowerCase().includes(ql)).slice(0,5);
   window._foodResults = local;
-  out.innerHTML = local.map((f, i) => foodResultRow(f, i)).join('') || '<div class="empty" style="padding:12px;font-size:12px">Searching the web…</div>';
-  // Web lookup (Open Food Facts — free, no key)
+  out.innerHTML = local.map((f,i) => foodRow(f,i)).join('') || '<div class="empty" style="padding:10px;font-size:12px">Searching the web…</div>';
   try {
     const r = await fetch('https://world.openfoodfacts.org/cgi/search.pl?search_terms=' + encodeURIComponent(q) + '&search_simple=1&action=process&json=1&page_size=6&fields=product_name,nutriments');
     const data = await r.json();
-    const web = (data.products || [])
-      .filter(p => p.product_name && p.nutriments && p.nutriments['energy-kcal_100g'] != null)
-      .map(p => ({
-        n: p.product_name.slice(0, 40),
-        kcal: Math.round(p.nutriments['energy-kcal_100g']),
-        p: +(p.nutriments.proteins_100g || 0),
-        c: +(p.nutriments.carbohydrates_100g || 0),
-        f: +(p.nutriments.fat_100g || 0),
-      })).slice(0, 5);
+    const web = (data.products || []).filter(p => p.product_name && p.nutriments && p.nutriments['energy-kcal_100g'] != null)
+      .map(p => ({n: p.product_name.slice(0,40), kcal: Math.round(p.nutriments['energy-kcal_100g']), p: +(p.nutriments.proteins_100g||0), c: +(p.nutriments.carbohydrates_100g||0), f: +(p.nutriments.fat_100g||0)})).slice(0,5);
     const all = [...local, ...web];
-    out.innerHTML = all.length ? all.map((f, i) => foodResultRow(f, i)).join('')
-      : '<div class="empty" style="padding:12px;font-size:12px">No matches — try a simpler name (e.g. "chicken breast")</div>';
     window._foodResults = all;
-  } catch (e) {
-    window._foodResults = local;
-    if (!local.length) out.innerHTML = '<div class="empty" style="padding:12px;font-size:12px">Web search unreachable — using built-in foods only. Try a common name.</div>';
+    out.innerHTML = all.length ? all.map((f,i) => foodRow(f,i)).join('') : '<div class="empty" style="padding:10px;font-size:12px">No matches — try a simpler name, like "chicken breast".</div>';
+  } catch {
+    if (!local.length) out.innerHTML = '<div class="empty" style="padding:10px;font-size:12px">Web search unreachable — built-in foods only for now.</div>';
   }
 }
-
-function foodResultRow(f, i) {
-  return `<div class="food-row">
-    <div class="food-info"><div class="food-name">${f.n}</div><div class="food-macros">per 100g: ${f.kcal} kcal · P ${f.p}g · C ${f.c}g · F ${f.f}g</div></div>
-    <button class="food-btn log" onclick="addIngredient(${i})">Add</button>
-  </div>`;
-}
-
-function addIngredient(i) {
-  const f = (window._foodResults || [])[i];
-  if (!f || !mealBuilder) return;
-  mealBuilder.items.push({...f, grams: 100});
-  renderDiet();
-}
-
-function updateGrams(idx, val) {
-  if (!mealBuilder) return;
-  mealBuilder.items[idx].grams = Math.max(0, parseFloat(val) || 0);
-  document.getElementById('builder-total').textContent = fmtMacros(macroTotals(mealBuilder.items));
-}
-
-function removeIngredient(idx) {
-  mealBuilder.items.splice(idx, 1);
-  renderDiet();
-}
-
-function startMeal() { mealBuilder = {name: '', items: []}; renderDiet(); }
+const foodRow = (f,i) => `<div class="item-row"><div class="item-info"><div class="item-name">${esc(f.n)}</div><div class="item-sub">per 100g · ${f.kcal} kcal · P ${f.p} · C ${f.c} · F ${f.f}</div></div><button class="chip-btn go" onclick="addIngredient(${i})">Add</button></div>`;
+function addIngredient(i) { const f = (window._foodResults||[])[i]; if (!f || !mealBuilder) return; mealBuilder.items.push({...f, grams:100}); renderDiet(); }
+function updateGrams(i, v) { if (!mealBuilder) return; mealBuilder.items[i].grams = Math.max(0, parseFloat(v)||0); document.getElementById('builder-total').textContent = fmtMacros(macroTotals(mealBuilder.items)); }
+function removeIngredient(i) { mealBuilder.items.splice(i,1); renderDiet(); }
+function startMeal() { mealBuilder = {name:'', items:[]}; renderDiet(); }
 function cancelMeal() { mealBuilder = null; renderDiet(); }
-
 function saveMeal() {
   const name = document.getElementById('meal-name').value.trim();
-  if (!name || !mealBuilder.items.length) { showToast('Add a name + ingredients'); return; }
+  if (!name || !mealBuilder.items.length) { showToast('Add a name and ingredients'); return; }
   const meals = get('meals') || [];
   meals.unshift({name, items: mealBuilder.items, totals: macroTotals(mealBuilder.items)});
-  set('meals', meals);
-  mealBuilder = null;
-  showToast('Meal saved ✓');
-  renderDiet();
+  set('meals', meals); mealBuilder = null; showToast('Meal saved'); renderDiet();
 }
-
-function deleteMeal(i) {
-  const meals = get('meals') || [];
-  meals.splice(i, 1);
-  set('meals', meals);
-  renderDiet();
-}
-
-function logMeal(i) {
-  const meals = get('meals') || [];
-  const m = meals[i];
-  const key = 'diet_' + todayStr();
-  const log = get(key) || [];
-  log.push({name: m.name, ...m.totals, at: new Date().toTimeString().slice(0,5)});
-  set(key, log);
-  showToast('Logged ✓');
-  renderDiet();
-}
-
-function unlogMeal(i) {
-  const key = 'diet_' + todayStr();
-  const log = get(key) || [];
-  log.splice(i, 1);
-  set(key, log);
-  renderDiet();
-}
-
-function saveKcalGoal() {
-  const v = parseInt(document.getElementById('kcal-goal-input').value);
-  if (v > 0) { set('kcal_goal', v); showToast('Goal saved ✓'); renderDiet(); }
-}
-
+function deleteMeal(i) { const m = get('meals')||[]; m.splice(i,1); set('meals', m); renderDiet(); }
+function logMeal(i) { const m = (get('meals')||[])[i]; const key = 'diet_' + todayStr(); const log = get(key)||[]; log.push({name: m.name, ...m.totals, at: new Date().toTimeString().slice(0,5)}); set(key, log); showToast('Logged'); renderDiet(); }
+function unlogMeal(i) { const key = 'diet_' + todayStr(); const log = get(key)||[]; log.splice(i,1); set(key, log); renderDiet(); }
 function macroBar(label, val, target, color, unit) {
-  const pct = Math.min(100, (val / target) * 100);
-  const over = val > target * 1.05;
-  return `<div class="macro-row">
-    <div class="macro-head"><b>${label}</b><span>${Math.round(val)} / ${target}${unit}${over ? ' ⚠️' : ''}</span></div>
-    <div class="macro-track"><div class="macro-fill" style="width:${pct}%;background:${over ? '#ef4444' : color}"></div></div>
-  </div>`;
+  const pct = Math.min(100, (val/target)*100), over = val > target*1.05;
+  return `<div class="macro-row"><div class="macro-head"><b>${label}</b><span>${Math.round(val)} / ${target}${unit}${over ? ' ·  over' : ''}</span></div><div class="macro-track"><div class="macro-fill" style="width:${pct}%;background:${over ? 'var(--red)' : color}"></div></div></div>`;
 }
-
 function renderDiet() {
-  const el = document.getElementById('sec-diet');
-  const kcalGoal = get('kcal_goal') || 2200;
-  const proteinTarget = 175; // middle of your 160–190g range
+  const el = document.getElementById('app');
+  const p = profile();
   const log = get('diet_' + todayStr()) || [];
-  const totals = log.reduce((t, m) => ({kcal: t.kcal + m.kcal, p: t.p + m.p, c: t.c + m.c, f: t.f + m.f}), {kcal:0,p:0,c:0,f:0});
+  const t = log.reduce((t,m) => ({kcal:t.kcal+m.kcal, p:t.p+m.p, c:t.c+m.c, f:t.f+m.f}), {kcal:0,p:0,c:0,f:0});
   const meals = get('meals') || [];
-
-  let html = `<h1>Diet</h1><div class="subtitle">Track calories & macros</div>`;
-
-  // Today's totals
-  html += `<div class="card">
-    ${macroBar('🔥 Calories', totals.kcal, kcalGoal, 'var(--blue-light)', ' kcal')}
-    ${macroBar('🥩 Protein', totals.p, proteinTarget, '#22c55e', 'g')}
-    ${macroBar('🍚 Carbs', totals.c, Math.round((kcalGoal * 0.4) / 4), '#eab308', 'g')}
-    ${macroBar('🥑 Fat', totals.f, Math.round((kcalGoal * 0.3) / 9), '#a78bfa', 'g')}
-  </div>
-  <div class="diet-search" style="margin-top:4px">
-    <input id="kcal-goal-input" type="number" inputmode="numeric" placeholder="Daily kcal goal" value="${kcalGoal}">
-    <button onclick="saveKcalGoal()">Set</button>
+  let html = `<h1>Diet</h1><div class="subtitle">Calories & macros · goals in Settings</div>
+  <div class="card">
+    ${macroBar('Calories', t.kcal, p.kcalGoal, 'var(--blue)', ' kcal')}
+    ${macroBar('Protein', t.p, p.proteinGoal, 'var(--accent)', 'g')}
+    ${macroBar('Carbs', t.c, Math.round((p.kcalGoal*0.4)/4), 'var(--amber)', 'g')}
+    ${macroBar('Fat', t.f, Math.round((p.kcalGoal*0.3)/9), 'var(--violet)', 'g')}
   </div>`;
-
-  // Meal builder
   if (mealBuilder) {
     html += `<div class="section-label">New meal</div>
-    <div class="diet-search"><input id="meal-name" placeholder="Meal name (e.g. Chicken & rice bowl)" value="${mealBuilder.name}"></div>
-    <div class="diet-search"><input id="food-q" placeholder="Search ingredient (web + built-in)"><button onclick="searchFood()">🔍</button></div>
-    <div id="food-results"></div>`;
+    <input id="meal-name" placeholder="Meal name — e.g. Chicken & rice bowl" value="${esc(mealBuilder.name)}" onchange="mealBuilder.name=this.value">
+    <div class="row" style="margin-top:8px"><input id="food-q" placeholder="Search an ingredient"><button class="chip-btn go" style="padding:11px 16px" onclick="searchFood()">Search</button></div>
+    <div id="food-results" style="margin-top:8px"></div>`;
     if (mealBuilder.items.length) {
-      html += `<div class="section-label">Ingredients</div>` + mealBuilder.items.map((it, i) => `
-        <div class="food-row">
-          <div class="food-info"><div class="food-name">${it.n}</div><div class="food-macros">${it.kcal} kcal / 100g</div></div>
-          <input class="grams-input" type="number" inputmode="decimal" value="${it.grams}" onchange="updateGrams(${i}, this.value)"> <span style="font-size:11px;color:var(--text3)">g</span>
-          <button class="food-btn del" onclick="removeIngredient(${i})">✕</button>
-        </div>`).join('') +
-        `<div class="card"><div class="card-title">Total: <span id="builder-total">${fmtMacros(macroTotals(mealBuilder.items))}</span></div></div>`;
+      html += `<div class="section-label">Ingredients</div>` + mealBuilder.items.map((it,i) => `<div class="item-row"><div class="item-info"><div class="item-name">${esc(it.n)}</div><div class="item-sub">${it.kcal} kcal / 100g</div></div><input class="grams-input" type="number" inputmode="decimal" value="${it.grams}" onchange="updateGrams(${i}, this.value)"><span class="item-sub">g</span><button class="chip-btn del" onclick="removeIngredient(${i})">✕</button></div>`).join('')
+      + `<div class="card"><div class="card-title" style="font-size:13px">Total · <span id="builder-total">${fmtMacros(macroTotals(mealBuilder.items))}</span></div></div>`;
     }
-    html += `<button class="save-btn" onclick="saveMeal()">Save meal</button>
-    <button class="notif-btn" style="margin-top:8px" onclick="cancelMeal()">Cancel</button>`;
+    html += `<button class="btn btn-primary" onclick="saveMeal()">Save meal</button><button class="btn btn-ghost" onclick="cancelMeal()">Cancel</button>`;
   } else {
-    html += `<button class="notif-btn" onclick="startMeal()" style="margin-top:12px">➕ Create a meal</button>`;
+    html += `<button class="btn btn-ghost" onclick="startMeal()">＋ Create a meal</button>`;
   }
-
-  // Today's log
   html += `<div class="section-label">Eaten today</div>`;
-  html += log.length ? log.map((m, i) => `
-    <div class="food-row">
-      <div class="food-info"><div class="food-name">${m.name}</div><div class="food-macros">${m.at} · ${fmtMacros(m)}</div></div>
-      <button class="food-btn del" onclick="unlogMeal(${i})">✕</button>
-    </div>`).join('') : '<div class="empty" style="padding:16px">Nothing logged yet today.</div>';
-
-  // Saved meals
+  html += log.length ? log.map((m,i) => `<div class="item-row"><div class="item-info"><div class="item-name">${esc(m.name)}</div><div class="item-sub">${m.at} · ${fmtMacros(m)}</div></div><button class="chip-btn del" onclick="unlogMeal(${i})">✕</button></div>`).join('') : '<div class="empty">Nothing logged yet — log a meal below.</div>';
   html += `<div class="section-label">My meals</div>`;
-  html += meals.length ? meals.map((m, i) => `
-    <div class="food-row">
-      <div class="food-info"><div class="food-name">${m.name}</div><div class="food-macros">${fmtMacros(m.totals)}</div></div>
-      <button class="food-btn log" onclick="logMeal(${i})">Log</button>
-      <button class="food-btn del" onclick="deleteMeal(${i})">✕</button>
-    </div>`).join('') : '<div class="empty" style="padding:16px">No saved meals yet — create one above.</div>';
-
+  html += meals.length ? meals.map((m,i) => `<div class="item-row"><div class="item-info"><div class="item-name">${esc(m.name)}</div><div class="item-sub">${fmtMacros(m.totals)}</div></div><button class="chip-btn go" onclick="logMeal(${i})">Log</button><button class="chip-btn del" onclick="deleteMeal(${i})">✕</button></div>`).join('') : '<div class="empty">Saved meals appear here for one-tap logging.</div>';
   el.innerHTML = html;
 }
 
-renderToday();
+/* ============ settings ============ */
+function renderSettings() {
+  const el = document.getElementById('app');
+  const p = profile();
+  el.innerHTML = `<button class="link-btn" onclick="nav('today')">← Back</button>
+  <h1 style="margin-top:4px">Settings</h1><div class="subtitle">Profile & daily targets</div>
+  <label>Name</label><input value="${esc(p.name)}" onchange="updProfile('name', this.value)">
+  <label>Daily calories</label><input type="number" inputmode="numeric" value="${p.kcalGoal}" onchange="updProfile('kcalGoal', parseInt(this.value)||2200)">
+  <label>Daily protein (g)</label><input type="number" inputmode="numeric" value="${p.proteinGoal}" onchange="updProfile('proteinGoal', parseInt(this.value)||150)">
+  <div class="section-label">Backup & transfer</div>
+  <div class="card">
+    <div class="card-sub" style="margin-bottom:10px">Move everything — plan, sessions, meals, supplements, compounds, logs — between devices or app versions. Data stays on your devices only.</div>
+    <button class="btn btn-ghost" onclick="exportData()">⬆︎ Export all data</button>
+    <button class="btn btn-ghost" onclick="document.getElementById('import-wrap').style.display='block'">⬇︎ Import data</button>
+    <div id="export-wrap" style="display:none"><label>Copy this code</label><textarea id="export-code" readonly style="width:100%;min-height:90px;background:var(--bg3);border:0.5px solid var(--border2);border-radius:var(--radius-sm);color:var(--text);font-size:11px;font-family:monospace;padding:10px" onclick="this.select()"></textarea>
+    <button class="btn btn-primary" style="margin-top:8px" onclick="copyExport()">Copy to clipboard</button></div>
+    <div id="import-wrap" style="display:none"><label>Paste your export code</label><textarea id="import-code" style="width:100%;min-height:90px;background:var(--bg3);border:0.5px solid var(--border2);border-radius:var(--radius-sm);color:var(--text);font-size:11px;font-family:monospace;padding:10px" placeholder="Paste code here…"></textarea>
+    <button class="btn btn-primary" style="margin-top:8px" onclick="importData()">Import</button></div>
+  </div>
+  <div class="section-label">Danger zone</div>
+  <button class="btn btn-danger" onclick="resetAll()">Reset all data</button>`;
+}
+function allKeys() {
+  if (_ls) { const k = []; for (let i = 0; i < _ls.length; i++) k.push(_ls.key(i)); return k; }
+  return Object.keys(_mem);
+}
+function exportData() {
+  const dump = {};
+  allKeys().forEach(k => { const v = get(k); if (v !== null) dump[k] = v; });
+  const code = 'FT1.' + btoa(unescape(encodeURIComponent(JSON.stringify(dump))));
+  const wrap = document.getElementById('export-wrap');
+  wrap.style.display = 'block';
+  document.getElementById('export-code').value = code;
+}
+async function copyExport() {
+  const code = document.getElementById('export-code').value;
+  try { await navigator.clipboard.writeText(code); showToast('Copied ✓'); }
+  catch { document.getElementById('export-code').select(); showToast('Select & copy manually'); }
+}
+function importData() {
+  const raw = document.getElementById('import-code').value.trim();
+  if (!raw.startsWith('FT1.')) { showToast('That doesn\'t look like an export code'); return; }
+  try {
+    const dump = JSON.parse(decodeURIComponent(escape(atob(raw.slice(4)))));
+    if (!dump || typeof dump !== 'object') throw 0;
+    if (!confirm('Import will overwrite matching data on this device (' + Object.keys(dump).length + ' entries). Continue?')) return;
+    Object.entries(dump).forEach(([k, v]) => set(k, v));
+    showToast('Imported ✓');
+    setTimeout(() => location.reload(), 600);
+  } catch { showToast('Import failed — check the code'); }
+}
+function updProfile(f, v) { const p = profile(); p[f] = v; set('profile', p); showToast('Saved'); }
+function resetAll() {
+  if (!confirm('This deletes your plan, history, meals and settings. Continue?')) return;
+  if (_ls) _ls.clear(); else Object.keys(_mem).forEach(k => delete _mem[k]);
+  location.reload();
+}
+
+/* ============ recover ============ */
+function dayLoad(dateStr) {
+  // training load units for one date: gym sets count 1 each, cardio minutes count 0.35 each
+  const h = (get('history') || []).find(x => x.date === dateStr);
+  if (!h) return 0;
+  if (h.type === 'gym') return h.totalSets || 0;
+  if (h.type === 'cardio') return Math.round((parseInt(h.minutes) || 0) * 0.35);
+  return 0;
+}
+function recentLoad(days) {
+  let n = 0;
+  for (let i = 0; i < days; i++) {
+    const d = new Date(); d.setDate(d.getDate() - i);
+    n += dayLoad(d.toISOString().slice(0,10));
+  }
+  return n;
+}
+function renderRecover() {
+  const el = document.getElementById('app');
+  const hd = get('health_cache');
+  const latest = hd && hd.days && hd.days[0] ? hd.days[0] : {};
+  const hasStress = latest.stressAvg != null;
+  const sleepComp = latest.sleepScore != null ? latest.sleepScore
+    : latest.sleepSeconds != null ? Math.min(100, Math.round(latest.sleepSeconds / (8*3600) * 100)) : null;
+  const stressComp = hasStress ? Math.max(0, 100 - latest.stressAvg) : null;
+  const load3 = recentLoad(3);
+  const loadPct = Math.min(100, Math.round(load3 / 55 * 100)); // ~55 units in 3 days = full load
+  const loadComp = 100 - loadPct;
+  const weights = { sleep: 0.4, stress: 0.3, load: 0.3 };
+  let readiness = null;
+  if (sleepComp != null || stressComp != null) {
+    let sum = 0, w = 0;
+    if (sleepComp != null) { sum += sleepComp * weights.sleep; w += weights.sleep; }
+    if (stressComp != null) { sum += stressComp * weights.stress; w += weights.stress; }
+    sum += loadComp * weights.load; w += weights.load;
+    readiness = Math.round(sum / w);
+  }
+  let html = `<h1>Recover</h1><div class="subtitle">Readiness from sleep, stress & training load</div>`;
+  if (readiness == null) {
+    html += `<div class="card"><div class="card-title">Training load only</div><div class="card-sub">Connect your watch in the Health tab (a Garmin watch or Index Sleep Monitor band both work) to add sleep and stress into your readiness score.</div></div>
+    <div class="ring-row" style="grid-template-columns:repeat(2,1fr)">
+      <div class="ring-box" style="padding:16px"><div class="ring-val" style="font-size:26px">${load3}</div><div class="ring-lbl">load · last 3 days</div></div>
+      <div class="ring-box" style="padding:16px"><div class="ring-val" style="font-size:26px">${loadPct}%</div><div class="ring-lbl">of full load</div></div>
+    </div>`;
+    html += loadChart();
+    el.innerHTML = html; return;
+  }
+  const rColor = readiness >= 67 ? 'var(--accent)' : readiness >= 34 ? 'var(--amber)' : 'var(--red)';
+  const verdict = readiness >= 80 ? 'Primed — a great day to push heavy or chase a PR.'
+    : readiness >= 67 ? 'Good to train as planned.'
+    : readiness >= 50 ? 'Moderate — train, but keep intensity honest.'
+    : readiness >= 34 ? 'Run down — consider lighter work or cardio today.'
+    : 'Low — prioritize rest, food, and sleep today.';
+  html += `<div class="card" style="text-align:center;padding:22px 16px">
+    <div class="ring-wrap" style="width:130px;height:130px">
+      <svg viewBox="0 0 80 80"><circle cx="40" cy="40" r="33" fill="none" stroke="var(--bg3)" stroke-width="7"/>
+      <circle cx="40" cy="40" r="33" fill="none" stroke="${rColor}" stroke-width="7" stroke-linecap="round" stroke-dasharray="${(readiness/100*2*Math.PI*33).toFixed(1)} ${(2*Math.PI*33).toFixed(1)}"/></svg>
+      <div class="ring-center"><div class="ring-val" style="font-size:30px">${readiness}</div><div class="ring-unit">readiness</div></div>
+    </div>
+    <div class="card-title" style="margin-top:10px">${verdict}</div>
+  </div>
+  <div class="card">
+    ${sleepComp != null ? recoverBar('😴 Sleep', sleepComp, 'var(--violet)') : ''}
+    ${stressComp != null ? recoverBar('😮‍💨 Calm (low stress)', stressComp, 'var(--amber)') : ''}
+    ${recoverBar('🏋️ Freshness (low recent load)', loadComp, 'var(--accent)')}
+    <div class="ring-sub" style="margin-top:4px">Sleep 40% · Stress 30% · Training load 30% — load counts your last 3 days of logged sessions.</div>
+  </div>`;
+  html += loadChart(hd);
+  el.innerHTML = html;
+}
+function recoverBar(label, val, color) {
+  return `<div class="macro-row"><div class="macro-head"><b>${label}</b><span>${Math.round(val)}/100</span></div><div class="macro-track"><div class="macro-fill" style="width:${Math.min(100,val)}%;background:${color}"></div></div></div>`;
+}
+function loadChart(hd) {
+  const W = 300, H = 110, days = 14;
+  const loads = [], sleeps = [], labels = [];
+  for (let i = days - 1; i >= 0; i--) {
+    const d = new Date(); d.setDate(d.getDate() - i);
+    const ds = d.toISOString().slice(0,10);
+    loads.push(dayLoad(ds));
+    labels.push(d.getDate());
+    const rec = hd && hd.days ? hd.days.find(x => x.date === ds) : null;
+    sleeps.push(rec ? rec.sleepScore : null);
+  }
+  const maxL = Math.max(...loads, 1);
+  const bw = (W - (days-1)*3) / days;
+  let bars = '', line = '', started = false;
+  loads.forEach((v, i) => {
+    const x = i * (bw + 3);
+    const bh = Math.max(2, (v/maxL) * (H - 40));
+    bars += `<rect x="${x.toFixed(1)}" y="${(H - 16 - bh).toFixed(1)}" width="${bw.toFixed(1)}" height="${bh.toFixed(1)}" rx="3" fill="var(--bg4)"/>`;
+    if (i % 2 === 0) bars += `<text x="${(x+bw/2).toFixed(1)}" y="${H-4}" text-anchor="middle" font-size="8" fill="var(--text3)">${labels[i]}</text>`;
+    const s = sleeps[i];
+    if (s != null) {
+      const y = H - 16 - (s/100) * (H - 40);
+      line += (started ? ' L' : 'M') + (x+bw/2).toFixed(1) + ' ' + y.toFixed(1);
+      started = true;
+    }
+  });
+  const sleepPath = line ? `<path d="${line}" fill="none" stroke="var(--violet)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>` : '';
+  return `<div class="card"><div class="chart-title">Training load vs sleep · 14 days</div>
+  <svg viewBox="0 0 ${W} ${H}" style="width:100%;display:block">${bars}${sleepPath}</svg>
+  <div class="chart-foot"><span>▮ load (sets & cardio)</span>${line ? '<span style="color:var(--violet)">— sleep score</span>' : '<span>connect watch for sleep line</span>'}</div></div>`;
+}
+
+render();
 </script>
 </body>
 </html>
